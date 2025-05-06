@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <link rel="stylesheet" href="../style/style.css">
+        <link rel="stylesheet" href="../style/tasks.css">
+        <title>Pomodoro Tela</title>
+    </head>
+    <body>
+        <main>
+            <aside id="history">
+                <a href="../telas/relatorios.html">
+                    <img src="../assets/historico.png" alt="">
+                </a>
+            </aside>
+            <aside id="categories">
+                <button class="activeCategory">Todas</button>
+                <button id="addCategoryBtn">+</button>
+            </aside>
+            <h1>Tarefas</h1>
+            <section class="taskList" id="taskListas">
+                <article class="tarefa">
+                    <div class="checkbox">
+                        <input type="checkbox" name="oi" id="">
+                        <span class="custom-checkbox"></span>
+                    </div>
+                    <div class="taskInfo">
+                        <input
+                            type="text"
+                            name="tituloTarefa"
+                            id="idTituloTarefa"
+                            placeholder="Ler Dom Casmurro"
+                        >
+                        <section class="upload-container">
+                            <label for="file-input" class="custom-file-label">
+                                <img src="../assets/tasks/addImage.png" alt="Botão Upload">
+                            </label>
+                            <input
+                                type="file"
+                                name="file"
+                                class="file-input"
+                                accept="image/png, image/gif, image/jpeg"
+                            >
+                            <button>
+                                <img src="../assets/tasks/addSubTask.png" alt="">
+                            </button>
+                        </section>
+                        <section class="taskDesc">
+                            <p contenteditable="true">De Machado de Assis</p>
+                            <div class="subtarefas-container" id="subtarefas">
+                                <div class="subtarefa">
+                                    <div class="left">
+                                        <div class="circle"></div>
+                                        <div class="label">Ler uma página</div>
+                                    </div>
+                                    <div class="drag-icon">
+                                        <img src="../assets/tasks/grabIcon.png" alt="">
+                                    </div>
+                                </div>
+                                <div class="subtarefa">
+                                    <div class="left">
+                                        <div class="circle"></div>
+                                        <div class="label" contenteditable="true">Escrever um resumo</div>
+                                    </div>
+                                    <div class="drag-icon">
+                                        <img src="../assets/tasks/grabIcon.png" alt="">
+                                    </div>
+                                </div>
+                            </div>
+                            <img src="../assets/tasks/domCasmurro.png" alt="">
+                        </section>
+                    </div>
+                </article>
+            </section>
+            <button id="addTask">
+                <img src="../assets/tasks/addTask.png" alt="">
+            </button>
+        </main>
+        <button id="listOpenBtn">
+            <img src="../assets/music/listOpen.png" alt="">
+        </button>
+        <footer>
+            <nav>
+                <a href="tasks.html" class="active" target="_self">
+                    <img src="../assets/pomodoro/tasks.png" alt="">
+                </a>
+                <a href="pomodoro.html">
+                    <img src="../assets/pomodoro/pomodoro.png" alt="">
+                </a>
+                <a href="music.html">
+                    <img src="../assets/pomodoro/music.png" alt="">
+                </a>
+            </nav>
+        </footer>
+        <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+        <script>
+        new Sortable(document.getElementById('subtarefas'), {
+            animation: 150,
+            ghostClass: 'subtarefa-ghost'
+        });
+
+        const btnAdicionar = document.getElementById('addTask');
+        btnAdicionar.addEventListener('click', () => {
+            // const novaTarefa = document.createElement('article');
+            // novaTarefa.className = 'tarefa'
+            var container = document.getElementById('taskListas');
+
+            container.innerHTML += `
+            <article class="tarefa">
+                    <div class="checkbox">
+                        <input type="checkbox" name="oi" id="">
+                        <span class="custom-checkbox"></span>
+                    </div>
+                    <div class="taskInfo">
+                        <input
+                            type="text"
+                            name=""
+                            id=""
+                            placeholder="Adicionar Título"
+                        >
+                        <section class="upload-container">
+                            <label for="file-input" class="custom-file-label">
+                                <img src="../assets/tasks/addImage.png" alt="Botão Upload">
+                            </label>
+                            <input
+                                type="file"
+                                name="file"
+                                class="file-input"
+                                accept="image/png, image/gif, image/jpeg"
+                            >
+                            <button>
+                                <img src="../assets/tasks/addSubTask.png" alt="">
+                            </button>
+                        </section>
+                        <section class="taskDesc">
+                            <p contenteditable="true">Adicionar Descrição</p>
+                            <div class="subtarefas-container" id="subtarefas">
+                
+                            </div>
+                        </section>
+                    </div>
+                </article>`
+        });
+        </script>
+    </body>
+</html>
