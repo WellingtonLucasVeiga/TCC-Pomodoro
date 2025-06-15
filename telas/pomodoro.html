@@ -33,12 +33,12 @@
                     </button> -->
                     <div class="container">
                         <label>
-                            <input type="checkbox" class="play-btn">
+                            <input type="checkbox" class="play-btn" onclick="pausar()">
                             <div class="play-icon"></div>
                             <div class="pause-icon"></div>
                         </label>
                     </div>
-                    <div id="pauseControl" >
+                    <div id="pauseControl">
                         <button id="returnBtn">
                             <img src="../assets/pomodoro/return.png">
                         </button>
@@ -67,29 +67,39 @@
             </nav>
         </footer>
         <script>
-            // Seleciona os botões e o elemento <p>
-            const returnButton = document.querySelector('#pomoTimer button#returnBtn');
-            const proceedButton = document.querySelector('#pomoTimer button#proceedBtn');
-            const statusText = document.querySelector('#pomoTimer p');
-            let clickCount = 0;
-        
-        
-            // Função para mudar o texto baseado no contador
-            function changeMode() {
-                clickCount++;
-                if (clickCount === 1) {
-                    statusText.textContent = 'pausa curta';
-                } else if (clickCount === 2) {
-                    statusText.textContent = 'pausa longa';
-                } else if (clickCount === 3) {
-                    statusText.textContent = 'pomodoro';
-                    clickCount = 0; // Reinicia o contador
-                }
+        // Seleciona os botões e o elemento <p>
+        const returnButton = document.querySelector('#pomoTimer button#returnBtn');
+        const proceedButton = document.querySelector('#pomoTimer button#proceedBtn');
+        const statusText = document.querySelector('#pomoTimer p');
+        let clickCount = 0;
+
+
+        // Função para mudar o texto baseado no contador
+        function changeMode() {
+            clickCount++;
+            if (clickCount === 1) {
+                statusText.textContent = 'pausa curta';
+            } else if (clickCount === 2) {
+                statusText.textContent = 'pausa longa';
+            } else if (clickCount === 3) {
+                statusText.textContent = 'pomodoro';
+                clickCount = 0; // Reinicia o contador
+            }
         }
 
-            // Adiciona eventos de clique aos botões
-            returnButton.addEventListener('click', changeMode);
-            proceedButton.addEventListener('click', changeMode);
+        // Função para pausar o pomodoro
+        function pausar() {
+            const playBtn = document.querySelector('.play-btn');
+            if (playBtn.checked) {
+                console.log('Pomodoro despausado');
+            } else {
+                console.log('Pomodoro pausado');
+            }
+        }
+
+        // Adiciona eventos de clique aos botões
+        returnButton.addEventListener('click', changeMode);
+        proceedButton.addEventListener('click', changeMode);
         </script>
     </body>
 </html>

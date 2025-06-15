@@ -17,7 +17,7 @@ main p:focus-visible {
   outline: none;
   background-color: #fbe4f5;
   border-radius: 5px;
-  padding: 2px 4px;
+  padding: 2px 5px;
 }
 
 aside#history {
@@ -153,6 +153,10 @@ input[type="checkbox"]:checked+.custom-checkbox {
   color: var(--main-text-color);
 }
 
+.taskDesc input[type="text"]::placeholder {
+  color:#fcaee8;
+}
+
 .taskInfo>input {
   display: flex;
   align-items: center;
@@ -163,6 +167,7 @@ input[type="checkbox"]:checked+.custom-checkbox {
   font-size: 2.2em;
   color: var(--background-description);
 }
+
 
 .taskDesc img {
   width: 10em;
