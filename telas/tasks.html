@@ -29,7 +29,8 @@
                 </div>
                 <!-- Título e ícones da tarefa -->
                 <div class="taskInfo">
-                    <input type="text" name="tituloTarefa" placeholder="Ler Dom Casmurro" class="taskTitle">
+                    <input type="text" name="tituloTarefa" placeholder="Ler Dom Casmurro" class="taskTitle"
+                        maxlength="40">
                     <section class="upload-container">
                         <label class="custom-file-label" style="cursor:pointer;">
                             <img src="../assets/tasks/addImage.png" alt="Botão Upload" />
@@ -78,6 +79,81 @@
     <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script>
 
+        // Adiciona novas Tarefas
+        // e inicializa o Sortable para as novas tarefas
+        // Isso garante que as novas tarefas também sejam ordenáveis
+        // e que as subtarefas dentro delas também sejam ordenáveis.
+
+        const btnAdicionar = document.getElementById('addTask');
+        btnAdicionar.addEventListener('click', () => {
+            var container = document.getElementById('taskListas');
+            container.insertAdjacentHTML("beforeend", `
+                <article class="tarefa">
+                    <div class="checkbox">
+                        <input type="checkbox" name="oi" id="">
+                        <span class="custom-checkbox"></span>
+                    </div>
+                    <!-- Título e ícones da tarefa -->
+                    <div class="taskInfo">
+                        <input type="text" name="tituloTarefa" placeholder="Ler Dom Casmurro" class="taskTitle" maxlength="40">
+                        <section class="upload-container">
+                            <label class="custom-file-label" style="cursor:pointer;">   
+                                <img src="../assets/tasks/addImage.png" alt="Botão Upload" />
+                                <input type="file" name="file" class="file-input" accept="image/png, image/gif, image/jpeg"
+                                    style="display:none" />
+                            </label>
+                        </section>
+                        <!-- Descrição da tarefa -->
+                        <section class="taskDesc">
+                            <textarea placeholder="Uma página" rows="2" class="adjustTextArea"></textarea>
+                            <div class="subtarefas-container">
+                                <button class="addSubTask">
+                                    <img src="../assets/tasks/BtnAddSubtask.png" alt="">
+                                    <span>Adicionar Subtarefa..</span>
+                                </button>
+                                <!-- <img src="../assets/tasks/domCasmurro.png" alt=""> -->
+                            </div>
+                            <div class="taskImages">
+
+                            </div>
+                        </section>
+
+                    </div>
+            </article>
+`);
+            // Seleciona o último elemento adicionado (a nova tarefa)
+            // e aplica o autoajuste aos textareas dentro dela.
+            const novaTarefa = container.lastElementChild;
+
+            // Salva tarefa vazia no banco para gerar ID
+            fetch('http://localhost:3000/api/salvar-tarefa', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    titulo: '',
+                    descricao: '',
+                    imagens: []
+                }),
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.id) {
+                        // Atualiza o data-id da tarefa com o id do banco
+                        novaTarefa.dataset.id = data.id;
+
+                        // Inicializa os listeners de input para salvar atualizações depois
+                        inicializarListenerSalvar(novaTarefa);
+                    }
+                })
+                .catch(console.error);
+
+            const textareasNovos = novaTarefa.querySelectorAll('.adjustTextArea');
+
+            textareasNovos.forEach(aplicarAutoAjuste);
+
+            inicializarSortables();
+        });
+        inicializarSortables();
 
         function inicializarSortables() {
             document.querySelectorAll('.subtarefas-container').forEach(container => {
@@ -112,87 +188,6 @@
             const novoTextarea = novaSubtarefa.querySelector('.adjustTextArea');
             aplicarAutoAjuste(novoTextarea);
         });
-
-        // Adiciona novas Tarefas
-        // e inicializa o Sortable para as novas tarefas
-        // Isso garante que as novas tarefas também sejam ordenáveis
-        // e que as subtarefas dentro delas também sejam ordenáveis.
-
-        const btnAdicionar = document.getElementById('addTask');
-        btnAdicionar.addEventListener('click', () => {
-            var container = document.getElementById('taskListas');
-            container.insertAdjacentHTML("beforeend", `
-                <article class="tarefa">
-                <div class="checkbox">
-                    <input type="checkbox" name="oi" id="">
-                    <span class="custom-checkbox"></span>
-                </div>
-                <!-- Título e ícones da tarefa -->
-                <div class="taskInfo">
-                    <input type="text" name="tituloTarefa" placeholder="Ler Dom Casmurro" class="taskTitle">
-                    <section class="upload-container">
-                        <label class="custom-file-label" style="cursor:pointer;">
-                            <img src="../assets/tasks/addImage.png" alt="Botão Upload" />
-                            <input type="file" name="file" class="file-input" accept="image/png, image/gif, image/jpeg"
-                                style="display:none" />
-                        </label>
-                    </section>
-                    <!-- Descrição da tarefa -->
-                    <section class="taskDesc">
-                        <textarea placeholder="Uma página" rows="2" class="adjustTextArea"></textarea>
-                        <div class="subtarefas-container">
-                            <button class="addSubTask">
-                                <img src="../assets/tasks/BtnAddSubtask.png" alt="">
-                                <span>Adicionar Subtarefa..</span>
-                            </button>
-                            <!-- <img src="../assets/tasks/domCasmurro.png" alt=""> -->
-                        </div>
-                        <div class="taskImages">
-
-                        </div>
-                    </section>
-
-                </div>
-            </article>
-`);
-            // Seleciona o último elemento adicionado (a nova tarefa)
-            // e aplica o autoajuste aos textareas dentro dela.
-            const novaTarefa = container.lastElementChild;
-            const textareasNovos = novaTarefa.querySelectorAll('.adjustTextArea');
-
-            textareasNovos.forEach(aplicarAutoAjuste);
-
-            inicializarSortables();
-        });
-        inicializarSortables();
-
-        // Tornar o TEXTAREA funcional
-
-        function autoAjustar(textarea) {
-            textarea.style.height = textarea.scrollHeight + "px";
-        }
-
-        function aplicarAutoAjuste(textarea) {
-            autoAjustar(textarea); // ajusta altura inicial
-            textarea.addEventListener("input", () => autoAjustar(textarea));
-        }
-
-        const areas = document.querySelectorAll('.adjustTextArea');
-        areas.forEach(aplicarAutoAjuste);
-
-
-        function mostrarPopup(mensagem) {
-            const popup = document.createElement('div');
-            popup.classList.add('popup-alert');
-            popup.textContent = mensagem;
-
-            document.body.appendChild(popup);
-
-            // Remove o popup após 3 segundos
-            setTimeout(() => {
-                popup.remove();
-            }, 3000);
-        }
 
         // Evento para adicionar imagem à tarefa
         // Suponha que a tarefa ativa tem a classe 'active'
@@ -236,6 +231,35 @@
             input.value = '';
         });
 
+        // Tornar o TEXTAREA funcional
+
+        function autoAjustar(textarea) {
+            textarea.style.height = textarea.scrollHeight + "px";
+        }
+
+        function aplicarAutoAjuste(textarea) {
+            autoAjustar(textarea);
+            textarea.addEventListener("input", () => autoAjustar(textarea));
+        }
+
+        const areas = document.querySelectorAll('.adjustTextArea');
+        areas.forEach(aplicarAutoAjuste);
+
+        function mostrarPopup(mensagem) {
+            const popup = document.createElement('div');
+            popup.classList.add('popup-alert');
+            popup.textContent = mensagem;
+
+            document.body.appendChild(popup);
+
+            // Remove o popup após 3 segundos
+            setTimeout(() => {
+                popup.remove();
+            }, 3000);
+        }
+
+
+        // Adiciona a classe active à tarefa clicada
         document.querySelectorAll('.tarefa').forEach(tarefa => {
             tarefa.addEventListener('click', () => {
                 // Remove a classe active de todas
@@ -245,7 +269,12 @@
             });
         });
 
+        document.querySelectorAll('.tarefa').forEach(tarefa => {
+            inicializarListenerSalvar(tarefa); // ✅ Adiciona auto-salvamento nas tarefas prontas
+        });
+
     </script>
+    <script src="../js/submit.js"></script>
 </body>
 
 </html>
