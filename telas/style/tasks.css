@@ -111,6 +111,26 @@ aside#categories {
   position: absolute;
 }
 
+/*  */
+
+@keyframes fadeOutOpacityHeight {
+  0% {
+    opacity: 1;
+    max-height: 300px; /* Altura aproximada da tarefa */
+  }
+  100% {
+    opacity: 0;
+    max-height: 0;
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.fade-out {
+  animation: fadeOutOpacityHeight 0.5s forwards;
+  overflow: hidden;
+}
+
 #addTask {
   position: fixed;
   width: 7.5em;

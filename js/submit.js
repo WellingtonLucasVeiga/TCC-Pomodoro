@@ -1,3 +1,5 @@
+//Funções do navegador para manipulação dos dados (roda no navegador)
+
 function debounce(func, delay) {
     let timeout;
     return function (...args) {
@@ -6,56 +8,67 @@ function debounce(func, delay) {
     };
 }
 
-function inicializarListenerSalvar(tarefaElemento) {
-    const tituloInput = tarefaElemento.querySelector('.taskTitle');
-    const descricaoTextarea = tarefaElemento.querySelector('.taskDesc textarea');
+// Função que salva a tarefa via API
+function salvarTarefa(tarefaElemento) {
+    const id = tarefaElemento.dataset.id || null;
+    const titulo = tarefaElemento.querySelector('.taskTitle')?.value || '';
+    const descricao = tarefaElemento.querySelector('.taskDesc textarea')?.value || '';
+    const imagens = Array.from(tarefaElemento.querySelectorAll('.imagem-tarefa')).map(img => img.src);
 
-    let timeout;
+    // PEGAR TODAS AS SUBTAREFAS
+    const subtarefaTextareas = tarefaElemento.querySelectorAll('.subtarefa textarea');
+    const subtarefas = Array.from(subtarefaTextareas)
+        .map(area => area.value.trim())
+        .filter(texto => texto.length > 0); // remove vazias
 
-    const debounceSalvar = () => {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => {
-            const id = tarefaElemento.dataset.id || null;
-            const titulo = tituloInput.value;
-            const descricao = descricaoTextarea.value;
-            const imagens = []; // Aqui você pode pegar as imagens reais depois
-
-            salvarTarefa(id, { titulo, descricao, imagens });
-        }, 1000);
-    };
-
-    tituloInput.addEventListener('input', debounceSalvar);
-    descricaoTextarea.addEventListener('input', debounceSalvar);
-}
-
-function salvarTarefa(idTarefa, dados) {
     fetch('http://localhost:3000/api/salvar-tarefa', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: idTarefa, ...dados }),
+        body: JSON.stringify({ id, titulo, descricao, imagens, subtarefas }),
     })
         .then(res => res.json())
         .then(data => {
-            if (!idTarefa && data.id) {
-                const tarefa = document.querySelector(`.tarefa[data-id=""]`);
-                if (tarefa) tarefa.dataset.id = data.id;
+            if (!id && data.id) {
+                tarefaElemento.dataset.id = data.id;
             }
-            console.log('Tarefa salva:', data);
+            console.log(`Tarefa ${id ? 'atualizada' : 'criada'} com sucesso`, data);
         })
         .catch(console.error);
 }
 
-document.querySelectorAll('.tarefa').forEach(tarefa => {
-    let idTarefa = tarefa.dataset.id || '';
+// Adiciona listeners com debounce para salvar automaticamente
+function inicializarListenerSalvar(tarefa) {
+    const tituloInput = tarefa.querySelector('.taskTitle');
+    const descricaoTextarea = tarefa.querySelector('.taskDesc textarea');
 
-    const salvarComDelay = debounce(() => {
-        const titulo = tarefa.querySelector('input[name="tituloTarefa"]').value;
-        const descricao = tarefa.querySelector('.taskDesc textarea').value;
+    const salvarDebounce = debounce(() => salvarTarefa(tarefa), 1000);
 
-        salvarTarefa(idTarefa, { titulo, descricao });
+    if (tituloInput) tituloInput.addEventListener('input', salvarDebounce);
+    if (descricaoTextarea) descricaoTextarea.addEventListener('input', salvarDebounce);
 
-    }, 1000);
+    // Adiciona listeners a todas as subtarefas existentes
+    const subtarefas = tarefa.querySelectorAll('.subtarefa textarea');
+    subtarefas.forEach(sub => {
+        sub.addEventListener('input', salvarDebounce);
+    });
+}
 
-    tarefa.querySelector('input[name="tituloTarefa"]').addEventListener('input', salvarComDelay);
-    tarefa.querySelector('.taskDesc textarea').addEventListener('input', salvarComDelay);
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('.tarefa').forEach(tarefa => {
+        if (!tarefa.dataset.id) {
+            fetch('http://localhost:3000/api/salvar-tarefa', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ titulo: '', descricao: '', imagens: [] }),
+            })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.id) {
+                        tarefa.dataset.id = data.id;
+                        inicializarListenerSalvar(tarefa); 
+                    }
+                })
+                .catch(console.error);
+        }
+    });
 });
