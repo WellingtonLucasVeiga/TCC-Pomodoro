@@ -31,7 +31,7 @@ html {
 
 body {
     max-width: 100%;
-    width: 60em;
+    /* width: 60em; */
     height: 100vh;
     min-height: 100vh;
     margin: auto;
@@ -50,7 +50,8 @@ h1, span, p {
 
 aside#history {
     position: absolute;
-    top: 6em;
+    top:15em;
+    left: 0;
     width: max-content;
 }
 
@@ -87,7 +88,7 @@ main {
     justify-content: space-around;
     position: relative;  
     width: 100%;
-    max-width: 60em;
+    /* max-width: 60em; */
 }
 
 main::-webkit-scrollbar {
@@ -106,7 +107,7 @@ footer {
 }
 
 footer nav {
-    width: 60em;
+    /* width: 60em; */
     display: flex;
     flex-direction: row;
     justify-content: space-around;

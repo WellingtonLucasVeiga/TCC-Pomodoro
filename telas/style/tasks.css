@@ -1,6 +1,7 @@
 main {
   overflow-y: scroll;
-
+display: flex;
+align-items: center;
 }
 
 main>h1 {
@@ -20,54 +21,8 @@ main p:focus-visible {
   padding: 2px 5px;
 }
 
-aside#history {
-  position: sticky;
-}
-
-aside#categories {
-  position: sticky;
-  top: 3.5em;
-  left: 100%;
-  width: 11em;
-  padding: 0.3em 1.5em;
-  background-color: #fff;
-  box-shadow: 3px 3px 6.8px 1px rgba(0, 0, 0, 0.07);
-  border-radius: .7em 0 0 .7em;
-  font-size: 1.9em;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1em;
-}
-
-#categories button {
-  font-size: .8em;
-  padding: 0.4em 1em;
-  border-radius: 3em;
-  background-color: var(--active-icon);
-  border: 2px solid #471515;
-  box-shadow: 3px 3px 6.8px 1px rgba(0, 0, 0, 0.07);
-}
-
-#categories button#addCategoryBtn {
-  padding: .5em;
-  width: 1.8em;
-  height: 1.8em;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 50%;
-  background-color: var(--background-description);
-  color: #fff;
-}
-
-#categories button:hover {
-  background-color: #471515;
-  color: #fff;
-}
-
 .taskList {
-  max-width: 55em;
+  /* max-width: 70em; */
   margin: 0 auto;
   display: flex;
   flex-wrap: wrap;
@@ -134,8 +89,8 @@ aside#categories {
 #addTask {
   position: fixed;
   width: 7.5em;
-  bottom: 12.5em;
-  right: 35vw;
+  bottom: 9.5em;
+  right: 3em;
 }
 
 /* Caixa personalizada */

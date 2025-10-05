@@ -20,11 +20,42 @@ button {
     display: flex;
     flex-direction: column;
     padding: 1em;
+    position: relative;
 }
 
 #musicPlayer>button {
     align-self: flex-end;
     margin: 0 .8em .8em 0;
+}
+
+/* Esconde o input original */
+input[type="file"] {
+    display: none;
+}
+
+/* Label = botão clicável */
+label.file-label {
+    display: inline-block;
+    position: absolute;
+    right: 1em;
+    bottom: 13em;
+    cursor: pointer;
+    width: max-content;
+    margin-bottom: 1em;
+    border-top: 1px solid transparent;
+    transition: all .2s ease;
+}
+
+.file-label:hover {
+    border-top: 1px solid #000;
+}
+
+.file-label img {
+    width: 60px;
+    height: 60px;
+    object-fit: contain;
+    border-radius: 8px;
+    transition: 0.2s;
 }
 
 input[type="range"] {
@@ -65,4 +96,19 @@ input[type="range"]::-webkit-slider-thumb {
     justify-content: space-around;
     align-items: center;
     margin: 1em 0;
+}
+
+#musicControls .play-icon, #musicControls .pause-icon {
+    width: 30px;
+    height: 30px;   
+}
+
+#musicControls .play-icon {
+    left: 59%; 
+
+}
+
+#musicControls .container {
+    width: 10em;
+    height: 10em;
 }

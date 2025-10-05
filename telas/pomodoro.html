@@ -4,10 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../style/style.css">
-    <link rel="stylesheet" href="../style/pomodoro.css">
+    <link rel="stylesheet" href="../telas/style/style.css">
+    <link rel="stylesheet" href="../telas/style/pomodoro.css">
     <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon">
-
     <title>Pomodoro Tela</title>
 </head>
 
@@ -18,40 +17,104 @@
                 <img src="../assets/historico.png" alt="">
             </a>
         </aside>
+
+
+
+        <!-- Modal -->
+        <!-- Modal de Configuração Estilo Novo -->
+        <div id="configModal" class="modal">
+            <div id="configModalContent" class="modal-content">
+                <span class="closeBtn">&times;</span>
+
+                <!-- Botões de Seleção de Modo -->
+                <div class="mode-select">
+                    <button class="mode-btn active" data-mode="pomodoro">Pomodoro</button>
+                    <button class="mode-btn" data-mode="pausaCurta">Pausa Curta</button>
+                    <button class="mode-btn" data-mode="pausaLonga">Pausa Longa</button>
+                </div>
+
+                <!-- Seletor de Tempo -->
+                <div class="time-picker-container">
+                    <div class="time-column" id="minutesColumn"></div>
+                    <div class="separator">:</div>
+                    <div class="time-column" id="secondsColumn"></div>
+                </div>
+
+                <!-- Botão Confirmar -->
+                <button id="salvarConfigBtn" class="ok-btn">OK</button>
+                <button class="cancel-btn">CANCEL</button>
+            </div>
+        </div>
+
+
         <section id="pomoInfo">
+            <!-- Botão para abrir o modal -->
+            <button id="abrirConfig" style="margin-bottom: 1em;"><img src="../assets/pomodoro/TimerConfig.png"
+                    alt=""></button>
             <input type="text" placeholder="'Estudos'" id="pomoName" maxlength="30">
             <div>
                 <img src="../assets/pomodoro/pomosDone.png" alt="">
-                <span>4</span>
+                <span>0</span>
             </div>
         </section>
-        <section>
-            <section id="pomoTimer">
-                <!-- <button id="pomoTimerBtn">
-                        <img src="../assets/pomodoro/startBtn.png" alt="Iniciar pomodoro">
-                    </button> -->
-                <div class="container">
-                    <label>
-                        <input type="checkbox" class="play-btn" onclick="pausar()">
-                        <div class="play-icon"></div>
-                        <div class="pause-icon"></div>
-                    </label>
-                </div>
-                <div id="pauseControl">
-                    <button id="returnBtn">
-                        <img src="../assets/pomodoro/return.png">
-                    </button>
-                    <p>pomodoro</p>
-                    <button id="proceedBtn">
-                        <img src="../assets/pomodoro/proceedBtn.png" alt="">
-                    </button>
-                </div>
-            </section>
+
+        <section id="pomoTimer">
+            <div class="container">
+                <!-- Botão de play/pause -->
+                <label>
+                    <input type="checkbox" class="play-btn">
+                    <div class="play-icon"></div>
+                    <div class="pause-icon"></div>
+                </label>
+
+
+
+                <!-- Monitor do Pomodoro -->
+                <aside id="pomodoroMonitor">
+                    <h2 id="modoAtual">Pomodoro</h2>
+                    <p id="tempoDecorrido">00:00</p>
+                    <!-- <p id="tempoFinal" style="display:none; color:orange;"></p> -->
+                </aside>
+
+            </div>
+
+            <div id="pauseControl">
+                <button id="returnBtn">
+                    <img src="../assets/pomodoro/return.png">
+                </button>
+                <p>pomodoro</p>
+                <button id="proceedBtn">
+                    <img src="../assets/pomodoro/proceedBtn.png" alt="">
+                </button>
+            </div>
         </section>
     </main>
-    <button id="listOpenBtn">
-        <img src="../assets/music/listOpen.png" alt="">
+
+
+    <!-- Sidebar -->
+    <aside id="musicSidebar">
+        <h2>🎵 Playlist</h2>
+        <div class="subtarefas-container" id="playlistContainer">
+            <div class="subtarefa" data-src="../assets/music/faixa1.mp3">🎶 Música 1 - Artista A</div>
+            <div class="subtarefa" data-src="../assets/music/faixa2.mp3">🎶 Música 2 - Artista B</div>
+            <div class="subtarefa" data-src="../assets/music/faixa3.mp3">🎶 Música 3 - Artista C</div>
+            <div class="subtarefa" data-src="../assets/music/faixa4.mp3">🎶 Música 4 - Artista D</div>
+        </div>
+
+        <audio id="musicPlayer" controls style="width: 100%; margin-top: 15px;">
+            <source src="../assets/music/faixa1.mp3" type="audio/mpeg">
+            Seu navegador não suporta áudio.
+        </audio>
+    </aside>
+
+    <!-- Botão que segue o painel -->
+    <button id="musicToggleBtn">
+        <img src="../assets/music/listOpen rotate.png" alt="Abrir música">
     </button>
+
+
+
+
     <footer>
         <nav>
             <a href="tasks.html">
@@ -65,40 +128,177 @@
             </a>
         </nav>
     </footer>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script>
-        // Seleciona os botões e o elemento <p>
-        const returnButton = document.querySelector('#pomoTimer button#returnBtn');
-        const proceedButton = document.querySelector('#pomoTimer button#proceedBtn');
-        const statusText = document.querySelector('#pomoTimer p');
+        // -------------------- Variáveis de tempo configurável --------------------
+        let tempoPomodoro = 25;
+        let tempoPausaCurta = 5;
+        let tempoPausaLonga = 15;
+
+        // -------------------- Elementos do DOM --------------------
+        const returnButton = document.getElementById('returnBtn');
+        const proceedButton = document.getElementById('proceedBtn');
+        const statusTextPomo = document.querySelector('#pauseControl p');
+
+        const monitor = document.getElementById("pomodoroMonitor");
+        const tempoEl = document.getElementById("tempoDecorrido");
+        const modoAtualEl = document.getElementById("modoAtual");
+        const playCheckbox = document.querySelector(".play-btn");
+        const stopBtn = document.createElement("button");
+
+        stopBtn.textContent = "⏹️";
+        stopBtn.style.marginLeft = "10px";
+        stopBtn.style.display = "none";
+        playCheckbox.parentElement.appendChild(stopBtn);
+
+        let timerInterval;
+        let segundos = 0;
         let clickCount = 0;
+        const pomosFeitos = document.querySelector('#pomoInfo span');
 
+        // -------------------- Música lateral --------------------
+        const musicToggleBtn = document.getElementById('musicToggleBtn');
+        const musicSidebar = document.getElementById('musicSidebar');
 
-        // Função para mudar o texto baseado no contador
+        musicToggleBtn.addEventListener('click', () => {
+            musicSidebar.classList.toggle('active');
+        });
+
+        // -------------------- Modal de configuração --------------------
+        const abrirConfig = document.getElementById('abrirConfig');
+        const configModal = document.getElementById('configModal');
+        const closeBtn = document.querySelector('.closeBtn');
+        const salvarConfigBtn = document.getElementById('salvarConfigBtn');
+        const tempoPomodoroInput = document.getElementById('tempoPomodoroInput');
+        const tempoPausaCurtaInput = document.getElementById('tempoPausaCurtaInput');
+        const tempoPausaLongaInput = document.getElementById('tempoPausaLongaInput');
+
+        abrirConfig.addEventListener('click', () => {
+            configModal.classList.add('show');
+        });
+
+        closeBtn.addEventListener('click', () => {
+            configModal.classList.remove('show');
+        });
+
+        window.addEventListener('click', (e) => {
+            if (e.target === configModal) {
+                configModal.classList.remove('show');
+            }
+        });
+
+        salvarConfigBtn.addEventListener('click', () => {
+            tempoPomodoro = parseInt(tempoPomodoroInput.value);
+            tempoPausaCurta = parseInt(tempoPausaCurtaInput.value);
+            tempoPausaLonga = parseInt(tempoPausaLongaInput.value);
+            atualizarAvisoTempo();
+            configModal.classList.remove('show');
+        });
+
+        // -------------------- Atualiza aviso do tempo no monitor --------------------
+        function atualizarAvisoTempo() {
+            const modo = statusTextPomo.textContent.trim().toLowerCase();
+            let minutos = 0;
+
+            if (modo === 'pomodoro') minutos = tempoPomodoro;
+            else if (modo === 'pausa curta') minutos = tempoPausaCurta;
+            else if (modo === 'pausa longa') minutos = tempoPausaLonga;
+
+            modoAtualEl.textContent = ` ${minutos} min`;
+        }
+
+        // -------------------- Função de mudar modo --------------------
         function changeMode() {
             clickCount++;
-            if (clickCount === 1) {
-                statusText.textContent = 'pausa curta';
-            } else if (clickCount === 2) {
-                statusText.textContent = 'pausa longa';
-            } else if (clickCount === 3) {
-                statusText.textContent = 'pomodoro';
-                clickCount = 0; // Reinicia o contador
+            if (clickCount === 1) statusTextPomo.textContent = 'pausa curta';
+            else if (clickCount === 2) statusTextPomo.textContent = 'pausa longa';
+            else if (clickCount === 3) {
+                statusTextPomo.textContent = 'pomodoro';
+                clickCount = 0;
+            }
+            atualizarAvisoTempo();
+            // Reseta o timer para o novo modo
+            segundos = 0;
+            tempoEl.textContent = formatarTempo(segundos);
+            clearInterval(timerInterval);
+            playCheckbox.checked = false;
+        }
+
+        // -------------------- Timer --------------------
+        function formatarTempo(s) {
+            const min = Math.floor(s / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            return `${min}:${sec}`;
+        }
+
+        function iniciarPomodoro() {
+            monitor.classList.add("show");
+            stopBtn.style.display = "inline-block";
+
+            returnButton.style.display = "none";
+            proceedButton.style.display = "none";
+
+            tempoEl.style.display = "block";
+            atualizarAvisoTempo();
+
+            const modo = statusTextPomo.textContent.trim().toLowerCase();
+            let tempoMaxSegundos = 0;
+            if (modo === 'pomodoro') tempoMaxSegundos = tempoPomodoro * 60;
+            else if (modo === 'pausa curta') tempoMaxSegundos = tempoPausaCurta * 60;
+            else if (modo === 'pausa longa') tempoMaxSegundos = tempoPausaLonga * 60;
+
+            timerInterval = setInterval(() => {
+                if (segundos < tempoMaxSegundos) {
+                    segundos++;
+                    tempoEl.textContent = formatarTempo(segundos);
+                } else {
+                    clearInterval(timerInterval);
+                    modoAtualEl.textContent = "✅ Finalizado!";
+                }
+            }, 1000);
+        }
+
+        function pausarPomodoro() {
+            clearInterval(timerInterval);
+        }
+
+        function pararPomodoro() {
+            clearInterval(timerInterval);
+            segundos = 0;
+            tempoEl.textContent = formatarTempo(segundos);
+            modoAtualEl.textContent = "Pomodoro";
+            playCheckbox.checked = false;
+            stopBtn.style.display = "none";
+
+            returnButton.style.display = "inline-block";
+            proceedButton.style.display = "inline-block";
+
+            // Incrementa pomodoro se estiver no modo pomodoro
+            if (statusTextPomo.textContent.trim().toLowerCase() === "pomodoro") {
+                pomosFeitos.textContent = parseInt(pomosFeitos.textContent) + 1;
+                pomosFeitos.style.transition = 'transform 0.3s ease';
+                pomosFeitos.style.transform = 'scale(1.3)';
+                setTimeout(() => { pomosFeitos.style.transform = 'scale(1)' }, 300);
             }
         }
 
-        // Função para pausar o pomodoro
-        function pausar() {
-            const playBtn = document.querySelector('.play-btn');
-            if (playBtn.checked) {
-                console.log('Pomodoro despausado');
-            } else {
-                console.log('Pomodoro pausado');
-            }
-        }
+        // -------------------- Eventos --------------------
+        playCheckbox.addEventListener("change", () => {
+            if (playCheckbox.checked) iniciarPomodoro();
+            else pausarPomodoro();
+        });
 
-        // Adiciona eventos de clique aos botões
+        stopBtn.addEventListener("click", pararPomodoro);
         returnButton.addEventListener('click', changeMode);
         proceedButton.addEventListener('click', changeMode);
+
+        // -------------------- Inicialização --------------------
+        document.addEventListener('DOMContentLoaded', () => {
+            monitor.classList.add("show");
+            atualizarAvisoTempo();
+            tempoEl.textContent = "00:00";
+        });
+
     </script>
 </body>
 

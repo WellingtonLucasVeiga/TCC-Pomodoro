@@ -4,8 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="../style/style.css">
-    <link rel="stylesheet" href="../style/tasks.css">
+    <link rel="stylesheet" href="../telas/style/style.css">
+    <link rel="stylesheet" href="../telas/style/tasks.css">
     <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon">
     <title>Pomodoro Tela</title>
 </head>
@@ -17,10 +17,7 @@
                 <img src="../assets/historico.png" alt="">
             </a>
         </aside>
-        <aside id="categories">
-            <button class="activeCategory">Todas</button>
-            <button id="addCategoryBtn">+</button>
-        </aside>
+
         <h1>Tarefas</h1>
 
         <!-- Lista de tarefas -->
@@ -65,11 +62,6 @@
         </button>
     </main>
 
-    <!-- Botão de abrir lista -->
-    <button id="listOpenBtn">
-        <img src="../assets/music/listOpen.png" alt="">
-    </button>
-
     <!-- Navegação do rodapé -->
     <footer>
         <nav>
@@ -86,9 +78,15 @@
     </footer>
 
     <script src="../js/submit.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@latest/Sortable.min.js"></script>
+
 
     <script>
+
+        window.addEventListener('DOMContentLoaded', () => {
+            inicializarSortables();
+        });
+
         const btnAdicionar = document.getElementById('addTask');
 
         // Cria uma nova tarefa quando o botão é clicado
@@ -310,7 +308,7 @@
                             } else if (data.erro) {
                                 mostrarPopup('Erro: ' + data.erro);
                                 input.checked = true; // desfaz o checkbox
-                            }   
+                            }
                         })
                         .catch(err => {
                             console.error(err);
