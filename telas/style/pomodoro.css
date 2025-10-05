@@ -171,15 +171,77 @@
   text-align: center;
 }
 
-#musicSidebar {
-  z-index: 1000;
-  /* já estava, mas podemos aumentar */
+.music-search, .search-results, .subtarefas-container {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-#configPanel {
-  z-index: 900;
-  /* abaixo do sidebar de música */
+.music-search input {
+  flex: 1;
+  padding: 5px;
+  border-radius: 5px;
+  border: none;
+  background: #333;
+  color: #fff;
 }
+
+.music-search button {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: none;
+  background: #555;
+  color: #fff;
+  cursor: pointer;
+}
+
+.search-results .subtarefa, #playlistContainer .subtarefa {
+  background: #2a2a2a;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.search-results .subtarefa:hover, #playlistContainer .subtarefa:hover {
+  background: #3a3a3a;
+}
+
+.search-results .add-btn {
+  background: #4caf50;
+  border: none;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.search-results .add-btn:hover {
+  background: #45a049;
+}
+
+.music-controls {
+  display: flex;
+  justify-content: space-around;
+  margin-top: 10px;
+}
+
+.music-controls button {
+  background: #333;
+  border: none;
+  color: white;
+  padding: 8px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.music-controls button:hover {
+  background: #555;
+}
+
+
 
 
 .container {
