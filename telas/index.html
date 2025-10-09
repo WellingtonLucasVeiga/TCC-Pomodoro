@@ -1,195 +1,882 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-br">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>App com Menu Deslizante - Player de Música</title>
-  <style>
-
-    #app {
-      position: relative;
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
-    }
-
-    .screen {
-      width: 100%;
-      height: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2rem;
-      position: absolute;
-      top: 0;
-      left: 100%;
-      transition: left 0.5s ease;
-    }
-
-    .screen.active {
-      left: 0;
-    }
-
-    .tarefas { background-color: #f0f0f0; }
-    .pomodoro { background-color: #ffe4e1; }
-    .musica { background-color: #e0f7fa; flex-direction: column; }
-
-    .menu {
-      position: fixed;
-      bottom: 0;
-      width: 100%;
-      display: flex;
-      justify-content: space-around;
-      background-color: #fff;
-      border-top: 1px solid #ccc;
-      z-index: 10;
-    }
-
-    .menu button {
-      flex: 1;
-      padding: 15px 0;
-      border: none;
-      background: none;
-      font-size: 1rem;
-      cursor: pointer;
-      transition: color 0.3s ease;
-    }
-
-    .menu button.active {
-      color: hotpink;
-    }
-
-    .audio-player {
-      margin-top: 20px;
-    }
-
-    .file-input {
-      margin-top: 20px;
-    }
-
-    .music-list {
-      margin-top: 20px;
-      list-style: none;
-      padding: 0;
-      width: 80%;
-      max-height: 200px;
-      overflow-y: auto;
-    }
-
-    .music-list li {
-      padding: 10px;
-      background-color: #fff;
-      margin-bottom: 5px;
-      cursor: pointer;
-      border: 1px solid #ccc;
-      border-radius: 5px;
-    }
-
-  </style>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="style/style.css" />
+    <link rel="stylesheet" href="style/pomodoro.css" />
+    <link rel="shortcut icon" href="../assets/favicon.ico" type="image/x-icon" />
+    <title>Pomodoro Tela</title>
 </head>
+
 <body>
-  <div id="app"></div>
+    <main>
+        <!-- aside com ícone de histórico (abre slider) -->
+        <aside id="history">
+            <img src="../assets/historico.png" alt="Histórico" id="openHistoryBtn" />
+        </aside>
 
-  <div class="menu">
-    <button id="btn-tarefas" >Tarefas</button>
-    <button id="btn-pomodoro" class="active">Pomodoro</button>
-    <button id="btn-musica">Música</button>
-  </div>
-
-  <script>
-    const app = document.getElementById('app');
-    const buttons = document.querySelectorAll('.menu button');
-
-    const screens = {
-      tarefas: '<div class="screen tarefas">Tarefas</div>',
-      pomodoro: '<div class="screen pomodoro">Pomodoro</div>',
-      musica: `
-        <div class="screen musica">
-          <div>Música</div>
-          <h1>OI</h1>
-          <audio class="audio-player" controls></audio>
-          <input type="file" class="file-input" accept="audio/*">
-          <ul class="music-list"></ul>
+        <!-- painel lateral deslizante (histórico) -->
+        <div id="historySlider" class="resizable-slider" aria-hidden="true">
+            <h3>📘 Histórico de Pomodoros</h3>
+            <div id="historyList">Carregando...</div>
         </div>
-      `
-    };
 
-    let currentScreen = null;
-    let currentScreenName = null;
-    let musicFiles = [];
+        <!-- Modal de Configuração Estilo Novo -->
+        <div id="configModal" class="modal">
+            <div class="modal-content">
+                <span class="closeBtn">&times;</span>
+                <h2>Configurações</h2>
 
-    function renderScreen(screenName) {
-      if (screenName === currentScreenName) return;
+                <div class="config-item">
+                    <label>Pomodoro</label>
+                    <div class="slider-group">
+                        <input type="range" id="pomodoroSlider" min="0" max="120" step="5" value="25">
+                        <input type="number" id="pomodoroValue" min="1" max="120" value="25"> <span>min</span>
+                    </div>
+                </div>
 
-      const tempDiv = document.createElement('div');
-      tempDiv.innerHTML = screens[screenName];
-      const newScreen = tempDiv.firstElementChild;
+                <div class="config-item">
+                    <label>Pausa Curta</label>
+                    <div class="slider-group">
+                        <input type="range" id="pausaCurtaSlider" min="1" max="15" step="1" value="5">
+                        <input type="number" id="pausaCurtaValue" min="1" max="15" value="5"> <span>min</span>
+                    </div>
+                </div>
 
-      
-      app.appendChild(newScreen);
+                <div class="config-item">
+                    <label>Pausa Longa</label>
+                    <div class="slider-group">
+                        <input type="range" id="pausaLongaSlider" min="5" max="30" step="1" value="15">
+                        <input type="number" id="pausaLongaValue" min="5" max="30" value="15"> <span>min</span>
+                    </div>
+                </div>
 
-      requestAnimationFrame(() => {
-        newScreen.classList.add('active');
-      });
+                <div class="modal-actions">
+                    <button id="cancelConfigBtn">Cancelar</button>
+                    <button id="salvarConfigBtn">Salvar</button>
+                </div>
+            </div>
+        </div>
 
-      setTimeout(() => {
-        if (currentScreen) app.removeChild(currentScreen);
-        currentScreen = newScreen;
-        currentScreenName = screenName;
 
-        if (screenName === 'musica') {
-          const fileInput = newScreen.querySelector('.file-input');
-          const audioPlayer = newScreen.querySelector('.audio-player');
-          const musicList = newScreen.querySelector('.music-list');
+        <section id="pomoInfo">
+            <!-- Botão para abrir o modal -->
+            <button id="abrirConfig" style="margin-bottom: 1em;">
+                <img src="../assets/pomodoro/TimerConfig.png" alt="Config" />
+            </button>
 
-          fileInput.addEventListener('change', (event) => {
-            const file = event.target.files[0];
-            if (file) {
-              const url = URL.createObjectURL(file);
-              musicFiles.push({ name: file.name, url });
-              updateMusicList(musicList, audioPlayer);
-            }
-          });
+            <input type="text" placeholder="'Estudos'" id="pomoName" maxlength="30" />
+
+            <div>
+                <img src="../assets/pomodoro/pomosDone.png" alt="" />
+                <span>0</span>
+            </div>
+        </section>
+
+        <section id="pomoTimer">
+            <div class="container">
+                <!-- Botão de play/pause -->
+                <label>
+                    <input type="checkbox" class="play-btn" />
+                    <div class="play-icon"></div>
+                    <div class="pause-icon"></div>
+                </label>
+
+                <!-- Monitor do Pomodoro -->
+                <aside id="pomodoroMonitor">
+                    <h2 id="modoAtual">Pomodoro</h2>
+                    <p id="tempoDecorrido">00:00</p>
+                </aside>
+            </div>
+
+            <div id="pauseControl">
+                <button id="returnBtn">
+                    <img src="../assets/pomodoro/return.png" alt="voltar" />
+                </button>
+                <p>pomodoro</p>
+                <button id="proceedBtn">
+                    <img src="../assets/pomodoro/proceedBtn.png" alt="avançar" />
+                </button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sidebar de música (mantido) -->
+    <aside id="musicSidebar" class="resizable-slider">
+        <h2>🎵 Playlist</h2>
+
+        <!-- Container da fila -->
+        <div class="subtarefas-container" id="playlistContainer"></div>
+
+        <!-- Busca -->
+        <div style="margin-top:10px;">
+            <input type="text" id="searchInput" placeholder="Pesquisar música..."
+                style="width:70%; padding:5px; border-radius:5px;" />
+            <button id="searchBtn" style="padding:5px 10px; border-radius:5px;">🔍</button>
+        </div>
+
+        <!-- Resultados da busca -->
+        <div id="searchResults" class="subtarefas-container" style="margin-top:10px;"></div>
+
+        <!-- Controles -->
+        <div class="music-controls" style="margin-top:10px;">
+            <button id="playPauseBtn" disabled>▶️ / ⏸️</button>
+            <button id="nextBtn" disabled>⏭️</button>
+        </div>
+
+        <!-- Player invisível -->
+        <div id="youtubePlayer" style="width:0; height:0; display:none;"></div>
+    </aside>
+
+    <!-- Botão que segue o painel -->
+    <button id="musicToggleBtn">
+        <img src="../assets/music/listOpen rotate.png" alt="Abrir música" />
+    </button>
+
+    <footer>
+        <nav>
+            <a href="tasks.html">
+                <img src="../assets/pomodoro/tasks.png" alt="" />
+            </a>
+            <a href="pomodoro.html" class="active" target="_self">
+                <img src="../assets/pomodoro/pomodoro.png" alt="" />
+            </a>
+            <a href="music.html">
+                <img src="../assets/pomodoro/music.png" alt="" />
+            </a>
+        </nav>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
+    <script>
+        /* ============================
+           Variáveis de tempo (minutos/segundos)
+           ============================ */
+        let tempoPomodoroMin = 25, tempoPomodoroSec = 0;
+        let tempoPausaCurtaMin = 5, tempoPausaCurtaSec = 0;
+        let tempoPausaLongaMin = 15, tempoPausaLongaSec = 0;
+
+        // DOM
+        const tempoEl = document.getElementById("tempoDecorrido");
+        const modoAtualEl = document.getElementById("modoAtual");
+        const playCheckbox = document.querySelector(".play-btn");
+        const pomoNameInput = document.getElementById("pomoName");
+        const pomosFeitosEl = document.querySelector('#pomoInfo span');
+        const returnButton = document.getElementById('returnBtn');
+        const proceedButton = document.getElementById('proceedBtn');
+        const statusTextPomo = document.querySelector('#pauseControl p');
+
+        // Stop button (custom)
+        const stopBtn = document.createElement("button");
+        stopBtn.textContent = "⏹️";
+        stopBtn.style.marginLeft = "10px";
+        stopBtn.style.display = "none";
+        playCheckbox.parentElement.appendChild(stopBtn);
+
+        // Timer
+        let timerInterval;
+        let segundos = 0;
+        let clickCount = 0;
+
+        // Histórico carregado do localStorage
+        let pomodoroHistory = JSON.parse(localStorage.getItem("pomodoroHistorico")) || [];
+
+        /* ============================
+           Configurações (modal + sliders)
+           ============================ */
+        // --- Modal ---
+        const abrirConfig = document.getElementById('abrirConfig');
+        const configModal = document.getElementById('configModal');
+        const closeBtn = document.querySelector('.closeBtn');
+        const cancelarConfigBtn = document.getElementById('cancelConfigBtn');
+        const salvarConfigBtn = document.getElementById('salvarConfigBtn');
+
+        // abrir / fechar modal
+        abrirConfig.addEventListener('click', () => configModal.classList.add('show'));
+        closeBtn.addEventListener('click', () => configModal.classList.remove('show'));
+        cancelarConfigBtn.addEventListener('click', () => configModal.classList.remove('show'));
+        window.addEventListener('click', e => { if (e.target === configModal) configModal.classList.remove('show'); });
+
+        // --- Sliders e inputs numéricos ---
+        const sliders = {
+            pomodoro: document.getElementById("pomodoroSlider"),
+            pausaCurta: document.getElementById("pausaCurtaSlider"),
+            pausaLonga: document.getElementById("pausaLongaSlider")
+        };
+
+        const valores = {
+            pomodoro: document.getElementById("pomodoroValue"),
+            pausaCurta: document.getElementById("pausaCurtaValue"),
+            pausaLonga: document.getElementById("pausaLongaValue")
+        };
+
+        // Função de sincronização entre range e number
+        function sincronizar(slider, input, min, max) {
+            // quando mover o slider
+            slider.addEventListener("input", () => {
+                input.value = slider.value;
+            });
+
+            // quando digitar manualmente
+            input.addEventListener("input", () => {
+                let valor = parseInt(input.value);
+                if (isNaN(valor)) valor = min;
+                valor = Math.max(min, Math.min(max, valor));
+                input.value = valor;
+                slider.value = valor;
+            });
         }
-      }, 500);
-    }
 
-    function updateMusicList(musicList, audioPlayer) {
-      musicList.innerHTML = '';
-      musicFiles.forEach((music, index) => {
-        const li = document.createElement('li');
-        li.textContent = music.name;
-        li.addEventListener('click', () => {
-          audioPlayer.src = music.url;
-          audioPlayer.play();
+        // Conecta todos
+        sincronizar(sliders.pomodoro, valores.pomodoro, 1, 180);
+        sincronizar(sliders.pausaCurta, valores.pausaCurta, 1, 15);
+        sincronizar(sliders.pausaLonga, valores.pausaLonga, 5, 30);
+
+        // --- Botão Salvar ---
+        // Referências
+        const modoAtual = document.getElementById("modoAtual");
+
+        const valoresDoPomo = {
+            pomodoro: document.getElementById("pomodoroValue"),
+            pausaCurta: document.getElementById("pausaCurtaValue"),
+            pausaLonga: document.getElementById("pausaLongaValue")
+        };
+
+        // Botão salvar
+        salvarConfigBtn.addEventListener("click", () => {
+            const tempoPomodoroMinNovo = parseInt(sliders.pomodoro.value);
+            const tempoPausaCurtaMinNovo = parseInt(sliders.pausaCurta.value);
+            const tempoPausaLongaMinNovo = parseInt(sliders.pausaLonga.value);
+
+            // Atualiza variáveis globais
+            tempoPomodoroMin = tempoPomodoroMinNovo;
+            tempoPausaCurtaMin = tempoPausaCurtaMinNovo;
+            tempoPausaLongaMin = tempoPausaLongaMinNovo;
+
+            // Salva no localStorage
+            const config = {
+                pomodoro: tempoPomodoroMin,
+                pausaCurta: tempoPausaCurtaMin,
+                pausaLonga: tempoPausaLongaMin
+            };
+            localStorage.setItem("configPomodoro", JSON.stringify(config));
+
+            // Atualiza o monitor visual
+            const modoAtivo = statusTextPomo.textContent.trim().toLowerCase();
+            let novoTempo = 0;
+            if (modoAtivo === "pomodoro") novoTempo = tempoPomodoroMin;
+            else if (modoAtivo === "pausa curta") novoTempo = tempoPausaCurtaMin;
+            else if (modoAtivo === "pausa longa") novoTempo = tempoPausaLongaMin;
+
+            modoAtual.textContent = `${capitalize(modoAtivo)}: ${novoTempo} min`;
+
+            configModal.classList.remove("show");
+            console.log("Tempos salvos:", config);
         });
-        musicList.appendChild(li);
-      });
-    }
 
-    function setActiveButton(activeIndex) {
-      buttons.forEach((btn, index) => {
-        btn.classList.toggle('active', index === activeIndex);
-      });
-    }
+        function capitalize(str) {
+            return str.replace(/\b\w/g, c => c.toUpperCase());
+        }
 
-    buttons[0].addEventListener('click', () => {
-      renderScreen('tarefas');
-      setActiveButton(0);
-    });
 
-    buttons[1].addEventListener('click', () => {
-      renderScreen('pomodoro');
-      setActiveButton(1);
-    });
 
-    buttons[2].addEventListener('click', () => {
-      renderScreen('musica');
-      setActiveButton(2);
-    });
-    
-    renderScreen('pomodoro');
 
-  </script>
+
+
+        /* ============================
+           Funções do timer
+           ============================ */
+        function atualizarAvisoTempo() {
+            const modo = statusTextPomo.textContent.trim().toLowerCase();
+            let min = 0, sec = 0;
+            if (modo === 'pomodoro') { min = tempoPomodoroMin; sec = tempoPomodoroSec; }
+            else if (modo === 'pausa curta') { min = tempoPausaCurtaMin; sec = tempoPausaCurtaSec; }
+            else if (modo === 'pausa longa') { min = tempoPausaLongaMin; sec = tempoPausaLongaSec; }
+            modoAtualEl.textContent = `${min.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
+        }
+
+        function formatarTempo(s) {
+            const min = Math.floor(s / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            return `${min}:${sec}`;
+        }
+
+        function iniciarPomodoro() {
+            monitorShow();
+            stopBtn.style.display = "inline-block";
+            returnButton.style.display = "none";
+            proceedButton.style.display = "none";
+            tempoEl.style.display = "block";
+
+            const modo = statusTextPomo.textContent.trim().toLowerCase();
+            let tempoMaxSegundos = 0;
+            if (modo === 'pomodoro') tempoMaxSegundos = tempoPomodoroMin * 60 + tempoPomodoroSec;
+            else if (modo === 'pausa curta') tempoMaxSegundos = tempoPausaCurtaMin * 60 + tempoPausaCurtaSec;
+            else if (modo === 'pausa longa') tempoMaxSegundos = tempoPausaLongaMin * 60 + tempoPausaLongaSec;
+
+            // se quiser continuar de onde parou, comente a linha abaixo
+            // segundos = 0;
+
+            timerInterval = setInterval(() => {
+                if (segundos < tempoMaxSegundos) {
+                    segundos++;
+                    tempoEl.textContent = formatarTempo(segundos);
+                } else {
+                    // Timer terminou, salva antes de zerar
+                    salvarPomodoro();
+                    clearInterval(timerInterval);
+                    modoAtualEl.textContent = "✅ Finalizado!";
+                    // abre histórico se estiver fechado
+                    if (!historyOpen) toggleHistory();
+                    segundos = 0;
+                    tempoEl.textContent = formatarTempo(segundos);
+                }
+            }, 1000);
+        }
+
+        function pausarPomodoro() {
+            clearInterval(timerInterval);
+        }
+
+        function pararPomodoro() {
+            // Salva o pomodoro antes de zerar o timer
+            if (statusTextPomo.textContent.trim().toLowerCase() === "pomodoro") {
+                salvarPomodoro();
+                if (!historyOpen) toggleHistory(); // abre o slider automaticamente ao salvar
+            }
+
+            // Agora reseta o timer
+            clearInterval(timerInterval);
+            segundos = 0;
+            tempoEl.textContent = formatarTempo(segundos);
+            modoAtualEl.textContent = "Pomodoro";
+            playCheckbox.checked = false;
+            stopBtn.style.display = "none";
+            returnButton.style.display = "inline-block";
+            proceedButton.style.display = "inline-block";
+        }
+
+
+        function monitorShow() {
+            // garante que o monitor esteja visível (se existir estilização)
+            document.getElementById("pomodoroMonitor").classList.add("show");
+        }
+
+        /* ============================
+       Histórico: salvar, renderizar
+   ============================ */
+        function salvarPomodoro() {
+            // pega nome (default "Sem título")
+            const nomeBase = pomoNameInput.value.trim() || "Sem título";
+
+            // carrega histórico atual
+            let historico = JSON.parse(localStorage.getItem("pomodoroHistorico")) || [];
+
+            // ⚡ CAPTURA O TEMPO ATUAL ANTES DE ZERAR O TIMER
+            const duracaoSegundos = parseInt(tempoEl.textContent.split(':')[0], 10) * 60 +
+                parseInt(tempoEl.textContent.split(':')[1], 10);
+
+
+
+
+            const modo = statusTextPomo.textContent.trim().toLowerCase();
+            const entrada = {
+                nome: nomeBase,
+                data: new Date().toLocaleString(),
+                duracao: duracaoSegundos, // agora pega o tempo real
+                tipo: modo === 'pomodoro' ? 'Pomodoro' : 'Pausa'
+            };
+
+            historico.push(entrada);
+            localStorage.setItem("pomodoroHistorico", JSON.stringify(historico));
+            pomodoroHistory = historico;
+
+            // incrementa contador visual
+            pomosFeitosEl.textContent = String((parseInt(pomosFeitosEl.textContent) || 0) + 1);
+            pomosFeitosEl.style.transition = 'transform 0.25s ease';
+            pomosFeitosEl.style.transform = 'scale(1.25)';
+            setTimeout(() => pomosFeitosEl.style.transform = 'scale(1)', 250);
+
+            // mostrar mensagem e atualizar histórico no slider
+            mostrarMensagem(nomeBase);
+            mostrarHistorico();
+        }
+
+        // Torna o histórico reordenável com Sortable.js
+        function ativarSortableHistorico() {
+            const container = document.getElementById("historyList");
+            if (!container) return;
+
+            new Sortable(container, {
+                animation: 150,
+                handle: 'button', // permite arrastar pelo botão principal
+                ghostClass: 'sortable-ghost',
+                onEnd: function (evt) {
+                    // Atualiza a ordem no localStorage
+                    const novosGrupos = [...container.querySelectorAll('.dropdown-wrapper')]
+                        .map(el => el.querySelector('button').textContent.replace(/📘|\(\d+\)/g, '').trim());
+
+                    const historico = JSON.parse(localStorage.getItem("pomodoroHistorico")) || [];
+                    const agrupado = historico.reduce((acc, item) => {
+                        if (!acc[item.nome]) acc[item.nome] = [];
+                        acc[item.nome].push(item);
+                        return acc;
+                    }, {});
+
+                    const novoHistorico = novosGrupos.flatMap(nome => agrupado[nome] || []);
+                    localStorage.setItem("pomodoroHistorico", JSON.stringify(novoHistorico));
+                    pomodoroHistory = novoHistorico;
+                }
+            });
+        }
+
+
+
+        function mostrarHistorico() {
+            const historico = pomodoroHistory || JSON.parse(localStorage.getItem("pomodoroHistorico")) || [];
+            const container = document.getElementById("historyList");
+            if (!container) return;
+
+            if (historico.length === 0) {
+                container.innerHTML = "<p>Nenhum pomodoro salvo ainda.</p>";
+                return;
+            }
+
+            // Agrupa pelo nome base
+            const agrupado = historico.reduce((acc, item) => {
+                if (!acc[item.nome]) acc[item.nome] = [];
+                acc[item.nome].push(item);
+                return acc;
+            }, {});
+
+            container.innerHTML = '';
+
+            Object.keys(agrupado).forEach(nome => {
+                const entradas = agrupado[nome];
+                const wrapper = document.createElement('div');
+                wrapper.classList.add('dropdown-wrapper');
+                wrapper.style.marginBottom = '10px';
+                wrapper.style.background = '#ccc'; // cor cinza
+
+                // Botão principal
+                const button = document.createElement('button');
+
+                // Mostra número apenas se houver mais de 1 entrada
+                let title = `📘 ${escapeHtml(nome)}`;
+                if (entradas.length > 1) title += ` (${entradas.length})`;
+
+                button.textContent = title;
+                button.style.cursor = 'pointer';
+                button.style.width = '100%';
+                button.style.textAlign = 'left';
+                button.style.padding = '6px 10px';
+                button.style.border = 'none';
+                button.style.background = '#ddd'; // cor cinza
+                button.style.borderRadius = '10px';
+                // button.style.marginBottom = '4px';
+                button.style.display = 'flex';
+                button.style.justifyContent = 'space-between';
+                button.style.alignItems = 'center';
+
+                // Botão de excluir a tarefa inteira
+                const deleteAllBtn = document.createElement('button');
+                deleteAllBtn.textContent = '🗑️';
+                deleteAllBtn.style.marginLeft = '8px';
+                deleteAllBtn.style.background = 'transparent';
+                deleteAllBtn.style.border = 'none';
+                deleteAllBtn.style.cursor = 'pointer';
+                deleteAllBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    if (confirm(`Deseja excluir todas as entradas de "${nome}"?`)) {
+                        const novoHistorico = historico.filter(item => item.nome !== nome);
+                        localStorage.setItem("pomodoroHistorico", JSON.stringify(novoHistorico));
+                        pomodoroHistory = novoHistorico;
+                        mostrarHistorico();
+                    }
+                });
+
+                // Lista de horários/durações
+                const list = document.createElement('div');
+                list.style.display = 'none';
+                list.style.flexDirection = 'column';
+                list.style.gap = '6px';
+
+                entradas.forEach((item) => {
+                    const wrapper = document.createElement('div');
+                    wrapper.style.display = 'flex';
+                    wrapper.style.flexDirection = 'column';
+                    wrapper.style.background = '#eee';
+                    wrapper.style.padding = '6px 8px';
+                    wrapper.style.borderRadius = '6px';
+                    wrapper.style.marginBottom = '4px';
+                    wrapper.style.gap = '4px';
+
+                    // Linha 1 - Data
+                    const linha1 = document.createElement('div');
+                    linha1.textContent = escapeHtml(item.data);
+                    linha1.style.color = 'gray';
+                    linha1.style.fontSize = '16px';
+                    linha1.style.display = 'flex';
+                    linha1.style.justifyContent = 'space-between';
+                    linha1.style.alignItems = 'center';
+
+                    // Linha 2 - Ícone + duração + botão
+                    const linha2 = document.createElement('div');
+                    linha2.style.display = 'flex';
+                    linha2.style.alignItems = 'center';
+                    linha2.style.justifyContent = 'space-between';
+                    linha2.style.gap = '8px';
+
+                    const esquerda = document.createElement('div');
+                    esquerda.style.display = 'flex';
+                    esquerda.style.alignItems = 'center';
+                    esquerda.style.gap = '6px';
+
+                    const img = document.createElement('img');
+                    img.src = '../assets/pomodoro/pomodoro.png';
+                    img.style.width = '18px';
+                    img.style.height = '18px';
+
+                    const duracao = document.createElement('span');
+                    duracao.textContent = formatarTempo(item.duracao);
+                    duracao.style.fontWeight = '500';
+                    duracao.style.fontSize = '18px';
+                    duracao.style.color = '#333';
+
+                    esquerda.appendChild(img);
+                    esquerda.appendChild(duracao);
+
+                    // Botão excluir
+                    const deleteBtn = document.createElement('button');
+                    deleteBtn.textContent = '🗑️';
+                    deleteBtn.style.background = 'transparent';
+                    deleteBtn.style.border = 'none';
+                    deleteBtn.style.cursor = 'pointer';
+                    deleteBtn.addEventListener('click', () => {
+                        if (confirm(`Deseja excluir esta entrada de "${nome}"?`)) {
+                            const novoHistorico = historico.filter((_, i) => i !== historico.indexOf(item));
+                            localStorage.setItem("pomodoroHistorico", JSON.stringify(novoHistorico));
+                            pomodoroHistory = novoHistorico;
+                            mostrarHistorico();
+                        }
+                    });
+
+                    linha2.appendChild(esquerda);
+                    linha2.appendChild(deleteBtn);
+
+                    wrapper.appendChild(linha1);
+                    wrapper.appendChild(linha2);
+                    list.appendChild(wrapper);
+                });
+
+                button.addEventListener('click', () => {
+                    list.style.display = list.style.display === 'none' ? 'flex' : 'none';
+                });
+
+                button.appendChild(deleteAllBtn);
+                wrapper.appendChild(button);
+                wrapper.appendChild(list);
+                container.appendChild(wrapper);
+            });
+            ativarSortableHistorico();
+
+        }
+
+        function mostrarMensagem(nome) {
+            const msg = document.createElement("div");
+            msg.innerHTML = `🎉 Pomodoro <strong>${escapeHtml(nome)}</strong> concluído!`;
+            Object.assign(msg.style, {
+                position: "fixed",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                background: "rgba(0,0,0,0.88)",
+                color: "white",
+                padding: "14px 22px",
+                borderRadius: "12px",
+                fontSize: "1.05rem",
+                zIndex: 2000,
+                boxShadow: "0 6px 18px rgba(0,0,0,0.4)",
+                opacity: "1",
+                transition: "opacity .6s ease"
+            });
+            document.body.appendChild(msg);
+            setTimeout(() => { msg.style.opacity = "0"; setTimeout(() => msg.remove(), 600); }, 2200);
+        }
+
+        function escapeHtml(str) {
+            return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+
+        /* ============================
+    Histórico slider (abrir/fechar)
+    ============================ */
+        const openHistoryBtn = document.getElementById("openHistoryBtn");
+        const historySlider = document.getElementById("historySlider");
+
+        // Estado do slider
+        let historyOpen = false;
+
+        function toggleHistory() {
+            historyOpen = !historyOpen;
+            historySlider.classList.toggle("active", historyOpen);
+            if (historyOpen) {
+                mostrarHistorico();
+            }
+        }
+
+        // Clique no ícone abre/fecha
+        openHistoryBtn.addEventListener("click", toggleHistory);
+
+        // Clique fora fecha
+        document.addEventListener("click", (e) => {
+            if (
+                historyOpen &&
+                !historySlider.contains(e.target) &&
+                e.target !== openHistoryBtn
+            ) {
+                historySlider.classList.remove("active");
+                historyOpen = false;
+            }
+        });
+
+
+        /* ============================
+           Mudança de modo do botão central (pausa/pomodoro)
+           ============================ */
+        function changeMode() {
+            clickCount++;
+            if (clickCount === 1) statusTextPomo.textContent = 'pausa curta';
+            else if (clickCount === 2) statusTextPomo.textContent = 'pausa longa';
+            else { statusTextPomo.textContent = 'pomodoro'; clickCount = 0; }
+            atualizarAvisoTempo();
+            segundos = 0;
+            tempoEl.textContent = formatarTempo(segundos);
+            clearInterval(timerInterval);
+            playCheckbox.checked = false;
+        }
+
+        /* ============================
+           YouTube player & busca (mantido)
+           ============================ */
+        let player, playlist = [], currentIndex = 0, isPlaying = false;
+        // carrega API
+        const tag = document.createElement('script');
+        tag.src = "https://www.youtube.com/iframe_api";
+        document.body.appendChild(tag);
+
+        window.onYouTubeIframeAPIReady = function () {
+            player = new YT.Player('youtubePlayer', {
+                height: '0',
+                width: '0',
+                videoId: '',
+                playerVars: { autoplay: 0, controls: 0 },
+                events: {
+                    'onStateChange': onPlayerStateChange,
+                    'onError': onPlayerError // 🔹 aqui
+                }
+            });
+            document.getElementById('playPauseBtn').disabled = false;
+            document.getElementById('nextBtn').disabled = false;
+        };
+
+        // toca vídeo
+        function playVideo(index) {
+            if (!player || !playlist[index]) return;
+
+            currentIndex = index;
+            const videoId = playlist[index].videoId;
+
+            if (playlist[index].blocked) {
+                alert("🚫 Este vídeo não pode ser reproduzido.");
+                return;
+            }
+
+            if (typeof player.loadVideoById === 'function') {
+                player.loadVideoById(videoId);
+                isPlaying = true;
+                updatePlayPauseBtn();
+            }
+        }
+
+        function playPause() {
+            if (!player) return;
+            if (isPlaying) player.pauseVideo();
+            else player.playVideo();
+            isPlaying = !isPlaying;
+            updatePlayPauseBtn();
+        }
+
+        // Próximo vídeo na fila
+        function nextVideo() {
+            if (!player || playlist.length === 0) return;
+
+            currentIndex = (currentIndex + 1) % playlist.length; // avança na fila
+            playVideo(currentIndex);
+        }
+
+        function updatePlayPauseBtn() {
+            document.getElementById('playPauseBtn').textContent = isPlaying ? "⏸️" : "▶️";
+        }
+
+        // Detecta fim de vídeo
+        function onPlayerStateChange(event) {
+            if (event.data === YT.PlayerState.ENDED) {
+                nextVideo(); // avança automaticamente
+            }
+        }
+
+        // 🔹 detecta erro de reprodução
+        function onPlayerError(event) {
+            console.warn("Erro ao reproduzir vídeo:", playlist[currentIndex].title);
+            playlist[currentIndex].blocked = true;
+            renderPlaylist(); // atualiza visual da lista
+            nextVideo(); // pula para o próximo
+        }
+
+
+        function addToQueue(video) {
+            playlist.push(video);
+            renderPlaylist();
+
+            if (playlist.length === 1) {
+                playVideo(0); // toca automaticamente se for o primeiro da fila
+            }
+        }
+
+        // renderiza lista
+        function renderPlaylist() {
+            const container = document.getElementById('playlistContainer');
+            container.innerHTML = '';
+            playlist.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.classList.add('subtarefa');
+                div.textContent = `🎶 ${item.title}`;
+                div.style.cursor = item.blocked ? 'not-allowed' : 'pointer';
+                div.style.color = item.blocked ? 'gray' : '';
+
+                if (item.blocked) {
+                    div.title = "🚫 Não pode ser reproduzido (copyright ou bloqueio).";
+                } else {
+                    div.title = "";
+                    div.addEventListener('click', () => playVideo(index));
+                }
+
+                container.appendChild(div);
+            });
+        }
+
+        // busca
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const searchResults = document.getElementById('searchResults');
+
+        searchBtn.addEventListener('click', async () => {
+            const query = searchInput.value.trim();
+            if (!query) return;
+            searchResults.innerHTML = 'Carregando...';
+
+            try {
+                const res = await fetch(`https://youtube.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=5&q=${encodeURIComponent(query)}&key=AIzaSyBlsSanS9Xd7CGxiE1K2Q81vmfumnZJNvQ`);
+                const data = await res.json();
+                searchResults.innerHTML = '';
+
+                const videoIds = (data.items || []).map(item => item.id.videoId).join(',');
+                const statusRes = await fetch(`https://www.googleapis.com/youtube/v3/videos?part=status&id=${videoIds}&key=AIzaSyBlsSanS9Xd7CGxiE1K2Q81vmfumnZJNvQ`);
+                const statusData = await statusRes.json();
+
+                const embeddableMap = {};
+                (statusData.items || []).forEach(item => {
+                    embeddableMap[item.id] = item.status?.embeddable ?? true;
+                });
+
+                (data.items || []).forEach(item => {
+                    const videoId = item.id.videoId;
+                    const embeddable = embeddableMap[videoId];
+
+                    const div = document.createElement('div');
+                    div.classList.add('subtarefa');
+                    div.textContent = item.snippet.title + ' ➕';
+                    div.style.cursor = embeddable ? 'pointer' : 'not-allowed';
+                    if (!embeddable) div.title = "🚫 Este vídeo não pode ser reproduzido (copyright ou bloqueio).";
+
+                    if (embeddable) {
+                        div.addEventListener('click', () => addToQueue({ videoId, title: item.snippet.title }));
+                    }
+
+                    searchResults.appendChild(div);
+                });
+
+            } catch (err) {
+                searchResults.innerHTML = 'Erro na busca';
+                console.error(err);
+            }
+        });
+
+
+        /* ============================
+           Eventos
+           ============================ */
+        playCheckbox.addEventListener("change", () => {
+            if (playCheckbox.checked) iniciarPomodoro();
+            else pausarPomodoro();
+        });
+        stopBtn.addEventListener("click", pararPomodoro);
+        returnButton.addEventListener('click', changeMode);
+        proceedButton.addEventListener('click', changeMode);
+        document.getElementById('playPauseBtn').addEventListener('click', playPause);
+        document.getElementById('nextBtn').addEventListener('click', nextVideo);
+        document.getElementById('musicToggleBtn').addEventListener('click', () => document.getElementById('musicSidebar').classList.toggle('active'));
+
+        /* ============================
+           Inicialização
+           ============================ */
+        document.querySelectorAll('.resizable-slider').forEach(slider => {
+            const handle = document.createElement('div');
+            handle.style.width = '6px';
+            handle.style.cursor = 'ew-resize';
+            handle.style.position = 'absolute';
+            handle.style.top = '0';
+            handle.style.right = '0';
+            handle.style.height = '100%';
+            handle.style.zIndex = '2000';
+            slider.style.position = 'fixed'; // garante posicionamento correto
+            slider.appendChild(handle);
+
+            // 🔹 Defina aqui seus limites
+            const MIN_WIDTH = 250; // largura mínima em pixels
+            const MAX_WIDTH = 700; // largura máxima opcional
+
+            handle.addEventListener('mousedown', e => {
+                e.preventDefault();
+                document.body.style.userSelect = 'none';
+                const startX = e.clientX;
+                const startWidth = slider.offsetWidth;
+
+                function onMouseMove(e) {
+                    let newWidth = startWidth + (e.clientX - startX);
+
+                    // 🔒 Aplicar limites
+                    if (newWidth < MIN_WIDTH) newWidth = MIN_WIDTH;
+                    if (newWidth > MAX_WIDTH) newWidth = MAX_WIDTH;
+
+                    slider.style.width = newWidth + 'px';
+                }
+
+                function onMouseUp() {
+                    document.removeEventListener('mousemove', onMouseMove);
+                    document.removeEventListener('mouseup', onMouseUp);
+                    document.body.style.userSelect = '';
+                }
+
+                document.addEventListener('mousemove', onMouseMove);
+                document.addEventListener('mouseup', onMouseUp);
+            });
+        });
+
+    </script>
 </body>
+
 </html>
