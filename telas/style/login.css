@@ -1,52 +1,103 @@
+@import url('https://fonts.googleapis.com/css2?family=Righteous&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    vertical-align: baseline;
+    list-style: none;
+    text-decoration: none;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+:root {
+    --main-font: "Righteous", sans-serif;
+    --main-text-color: #4A0E3D;
+    --main-text-color2: #7c3a66;
+    --main-bg-color: #FFD6F3;
+    --main-card-bg-color: #ffb8ea9a;
+    --main-card-bg-color2: #773968;
+    --active-icon: rgba(255, 76, 76, 0.15);
+    --background-description: #B788AD;
+}
+
+html {
+    font-size: 62.5%;
+    font-family: var(--main-font);
+    scroll-behavior: smooth;
+}
+
 body {
-    padding: 1em;
-    background-image: linear-gradient(45deg, var(--main-card-bg-color), var(--main-card-bg-color2), black);
-}
-
-main {
-    align-items: center;
-    height: 100%;
-}
-
-form {
-    border: 1px solid #000;
-    width: 100%;    
-    max-width: 45em;
-    padding: 4em;
+    height: 100vh;
     display: flex;
+    justify-content: center;
     align-items: center;
-    flex-direction: column;
-    gap: 4em;
-    border-radius: 1em;
-    background-color: rgba(255,155,155 / 70%);
-    box-shadow: 3px 3px 6.8px 1px rgba(0, 0, 0, 0.07);
-     background-color: var(--main-card-bg-color);
-} 
-form > fieldset {
-    display: flex;
-    flex-direction: column;
-    flex-wrap: wrap;
-    gap: 1em;
+    background: var(--main-bg-color);
 }
 
-fieldset > label {
-    font-size: 1.5em;    
+.login-container {
+    background: #FFD1EC;
+    /* cor sólida clara, destaque sobre o fundo */
+    padding: 35px 25px;
+    border-radius: 16px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    /* sombra mais forte para destacar */
+    width: 100%;
+    max-width: 360px;
+    text-align: center;
+    border: 2px solid var(--main-text-color2);
 }
 
-fieldset > input {
-    font-size: 2em;
-    width: 18.5em;
-    padding: .5em;
-    border-radius: 0.3em;
+.login-container h1 {
+    margin-bottom: 30px;
+    color: var(--main-text-color2);
+    /* contraste forte com o fundo do card */
+    font-size: 2.6rem;
+    letter-spacing: 1px;
 }
 
-form input[type="submit"] {
-    font-size: 1.3em;
-    padding: 1em 2em;
-    border-radius: 1.5em;
-    background-color: var(--active-icon);
-    border: 2px solid #471515;
-    box-shadow: 3px 3px 6.8px 1px rgba(0, 0, 0, 0.07);
-    align-self:flex-end;
+.login-container input {
+    width: 100%;
+    padding: 14px 18px;
+    margin: 12px 0;
+    border: 2px solid var(--main-text-color2);
+    border-radius: 12px;
+    font-size: 1.6rem;
+    transition: all 0.3s ease;
+    background: #fff4f8;
+    color: var(--main-text-color);
+}
+
+.login-container input:focus {
+    border-color: var(--main-text-color);
+    box-shadow: 0 0 8px var(--main-text-color2);
+    outline: none;
+    transform: scale(1.02);
+}
+
+.login-container button {
+    width: 100%;
+    padding: 14px;
+    margin-top: 18px;
+    background: var(--main-text-color2);
+    color: #fff;
+    border: none;
+    border-radius: 12px;
+    font-size: 1.6rem;
     cursor: pointer;
+    transition: all 0.3s ease;
+    font-weight: bold;
+}
+
+.login-container button:hover {
+    background: var(--main-text-color);
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+}
+
+#loginError {
+    margin-top: 16px;
+    font-size: 1.4rem;
+    color: #d33;
 }

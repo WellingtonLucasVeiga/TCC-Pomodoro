@@ -4,6 +4,27 @@
   --text-color: #333;
 }
 
+#ativarNotificacoesBtn {
+  position: fixed;
+  bottom: 20px;
+  right: 20px;
+  z-index: 9999;
+  background-color: #ff6b6b;
+  color: white;
+  border: none;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+  font-size: 14px;
+  transition: transform 0.2s, background-color 0.2s;
+}
+
+#ativarNotificacoesBtn:hover {
+  background-color: #ff5252;
+  transform: translateY(-2px);
+}
+
 #pomoTimer, #pomoInfo {
   display: flex;
   position: relative;
@@ -181,7 +202,7 @@ input[type="number"]:focus {
   text-align: center;
 }
 
-.music-search, .search-results, .subtarefas-container {
+.music-search, .search-results, .search-results .subtarefas-container {
   display: flex;
   flex-direction: column;
   gap: 5px;
@@ -205,7 +226,7 @@ input[type="number"]:focus {
   cursor: pointer;
 }
 
-.search-results .subtarefa, #playlistContainer .subtarefa {
+.search-results .subtarefa, #playlistContainer div.subtarefa {
   background: #2a2a2a;
   padding: 8px;
   border-radius: 6px;
@@ -215,7 +236,7 @@ input[type="number"]:focus {
   align-items: center;
 }
 
-.search-results .subtarefa:hover, #playlistContainer .subtarefa:hover {
+.search-results div.subtarefa:hover, #playlistContainer div.subtarefa:hover {
   background: #3a3a3a;
 }
 
@@ -472,7 +493,7 @@ input[type="number"]:focus {
   gap: 8px;
 }
 
-.subtarefa {
+.search-results .subtarefa {
   background: #2a2a2a;
   padding: 10px;
   border-radius: 6px;
@@ -480,11 +501,11 @@ input[type="number"]:focus {
   transition: background 0.2s;
 }
 
-.subtarefa:hover {
+.search-results .subtarefa:hover {
   background: #3a3a3a;
 }
 
-.subtarefa-ghost {
+.search-results .subtarefa-ghost {
   opacity: 0.6;
   background: #555;
 }
@@ -527,6 +548,7 @@ input[type="number"]:focus {
   display: flex;
   flex-direction: column;
   gap: 15px;
+  font-size: 1.7em;
 }
 
 #musicSidebar.active {
@@ -541,8 +563,9 @@ input[type="number"]:focus {
 
 
 #musicSidebar h2 {
-  font-size: 1.2rem;
+  font-size: 1.2em;
   margin-bottom: 10px;
+  color: #fff;
 }
 
 .music-controls button {
@@ -589,7 +612,7 @@ select {
   text-align: center;
   transition: opacity 0.8s ease;
   /* animação de fade */
-  z-index: 1000;
+  z-index: 99;
 }
 
 #pomodoroMonitor.show {
@@ -605,4 +628,126 @@ select {
   font-size: 6em;
   font-weight: bold;
   display: none;
+}
+
+.tasks-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.tasks-box {
+  width: 90%;
+  max-width: 1200px;
+  height: 90%;
+  background: #fff;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.3);
+}
+
+/* ======== HISTÓRICO DE POMODOROS ======== */
+.dropdown-wrapper {
+  margin-bottom: 10px;
+  background: #ccc;
+  padding: 6px;
+  border-radius: 8px;
+}
+
+.history-group-btn {
+  cursor: pointer;
+  width: 100%;
+  text-align: left;
+  padding: 6px 10px;
+  border: none;
+  background: #ddd;
+  border-radius: 10px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.delete-all-btn {
+  margin-left: 8px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+
+.delete-all-btn:hover {
+  transform: scale(1.1);
+}
+
+.right-container {
+  display: flex;
+  align-items: center;
+}
+
+.entry-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.entry-wrapper {
+  display: flex;
+  flex-direction: column;
+  background: #eee;
+  padding: 6px 8px;
+  border-radius: 6px;
+  margin-bottom: 4px;
+  gap: 4px;
+}
+
+.entry-date {
+  color: gray;
+  font-size: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.entry-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.entry-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.entry-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.entry-duration {
+  font-weight: 500;
+  font-size: 18px;
+  color: #333;
+}
+
+.delete-entry-btn {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  font-size: 18px;
+  transition: transform 0.2s;
+}
+
+.delete-entry-btn:hover {
+  transform: scale(1.1);
 }

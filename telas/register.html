@@ -1,0 +1,58 @@
+<html>
+
+<head>
+  <link rel="stylesheet" href="style/style.css">
+  <link rel="stylesheet" href="style/register.css">
+</head>
+
+<body>
+  <form id="registerForm" action="">
+    <h2>Registrar</h2>
+    <input type="text" id="username" placeholder="Usuário" required>
+    <input type="password" id="password" placeholder="Senha" required>
+    <button type="submit">Registrar</button>
+    <p id="registerMessage"></p>
+  </form>
+
+  <script>
+
+
+    document.getElementById("registerForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value.trim();
+      const password = document.getElementById("password").value;
+      const msg = document.getElementById("registerMessage");
+
+      try {
+        const res = await fetch("http://localhost:3000/auth/register", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ username, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          msg.textContent = "✅ Usuário criado com sucesso! Redirecionando para login...";
+          msg.classList.add("success");
+
+          // Redireciona após 1.5 segundos
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 1500);
+
+        } else {
+          msg.textContent = data.message || "Erro ao registrar usuário.";
+          msg.classList.remove("success");
+        }
+      } catch (err) {
+        console.error(err);
+        msg.textContent = "Erro ao conectar com o servidor.";
+        msg.classList.remove("success");
+      }
+    });
+
+  </script>
+</body>
+
+</html>

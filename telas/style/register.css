@@ -1,0 +1,98 @@
+@import url('https://fonts.googleapis.com/css2?family=Righteous&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    vertical-align: baseline;
+    list-style: none;
+    text-decoration: none;
+    box-sizing: border-box;
+    font: inherit;
+}
+
+:root {
+    --main-font: "Righteous", sans-serif;
+    --main-text-color: #4A0E3D;
+    --main-text-color2: #7c3a66;
+    --main-bg-color: #FFD6F3;
+    --main-card-bg-color: #ffb8ea9a;
+    --main-card-bg-color2: #773968;
+    --active-icon: rgba(255, 76, 76, 0.15);
+    --background-description: #B788AD;
+}
+
+html {
+    font-size: 62.5%;
+    font-family: var(--main-font);
+    scroll-behavior: smooth;
+}
+
+body {
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--main-bg-color);
+}
+
+#registerForm {
+    background: var(--main-card-bg-color);
+    padding: 40px 30px;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    width: 100%;
+    max-width: 350px;
+    text-align: center;
+}
+
+#registerForm h2 {
+    margin-bottom: 25px;
+    color: var(--main-text-color);
+    font-size: 2.4rem;
+}
+
+#registerForm input {
+    width: 100%;
+    padding: 12px 15px;
+    margin: 10px 0;
+    border: 1px solid var(--main-text-color2);
+    border-radius: 8px;
+    font-size: 1.6rem;
+    transition: all 0.3s ease;
+    background: #fff4f8;
+    color: var(--main-text-color);
+}
+
+#registerForm input:focus {
+    border-color: var(--main-card-bg-color2);
+    box-shadow: 0 0 5px var(--main-card-bg-color2);
+    outline: none;
+}
+
+#registerForm button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 15px;
+    background: var(--main-card-bg-color2);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.6rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+#registerForm button:hover {
+    background: var(--main-text-color2);
+}
+
+#registerForm p {
+    margin-top: 15px;
+    font-size: 1.4rem;
+    color: #d33;
+}
+
+#registerForm p.success {
+    color: #28a745;
+}

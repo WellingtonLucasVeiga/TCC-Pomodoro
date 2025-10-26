@@ -1,12 +1,21 @@
-main {
+main.tasks {
   overflow-y: scroll;
-display: flex;
-align-items: center;
+  display: flex;
+  align-items: center;
+  height: 100%;
+  position: relative;
+  justify-content: space-evenly;
+}
+
+main.tasks article:focus,
+main.tasks article:focus-visible {
+  outline: none;
+  background-color: var(--main-card-bg-color);
 }
 
 main>h1 {
   text-align: center;
-  margin-top: -1em;
+  margin-top: 1em;
 }
 
 main p {
@@ -14,7 +23,7 @@ main p {
   width: 100%;
 }
 
-main p:focus-visible {
+main.pomodoro p:focus-visible {
   outline: none;
   background-color: #fbe4f5;
   border-radius: 5px;
@@ -71,8 +80,10 @@ main p:focus-visible {
 @keyframes fadeOutOpacityHeight {
   0% {
     opacity: 1;
-    max-height: 300px; /* Altura aproximada da tarefa */
+    max-height: 300px;
+    /* Altura aproximada da tarefa */
   }
+
   100% {
     opacity: 0;
     max-height: 0;
@@ -87,7 +98,7 @@ main p:focus-visible {
 }
 
 #addTask {
-  position: fixed;
+  position: absolute;
   width: 7.5em;
   bottom: 9.5em;
   right: 3em;
@@ -146,7 +157,7 @@ input[type="checkbox"]:checked+.custom-checkbox {
   color: var(--active-icon);
 }
 
-.taskDesc textarea {  
+.taskDesc textarea {
   color: var(--main-text-color2);
   padding-right: 2.6em;
 }
@@ -194,7 +205,7 @@ input[type="checkbox"]:checked+.custom-checkbox {
   position: fixed;
   top: 50%;
   left: 50%;
-  transform:  translateY(-50%) translateX(-50%);
+  transform: translateY(-50%) translateX(-50%);
   background-color: #ff4d4d;
   color: white;
   padding: 16px 28px;

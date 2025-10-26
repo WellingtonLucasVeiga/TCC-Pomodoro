@@ -1,4 +1,5 @@
 // Servidor Express responsável pelo backend da aplicação Pomodoro
+import authRoutes from "./routes/auth.js";
 
 const express = require('express');
 const mysql = require('mysql2/promise');
@@ -16,8 +17,12 @@ app.use(bodyParser.json());
 
 // Servir arquivos estáticos da aplicação (HTML, CSS, JS, imagens)
 app.use(express.static(path.join(__dirname, '../telas'))); // HTML principal
+app.use('/style', express.static(path.join(__dirname, '../telas/style')));
 app.use('/assets', express.static(path.join(__dirname, '../assets'))); // Imagens e ícones
 app.use('/js', express.static(path.join(__dirname, '../js'))); // Scripts JS
+app.use("/tasks", taskRoutes);
+app.use("/auth", authRoutes);
+
 
 // Configurações de conexão com o MySQL
 const dbConfig = {
@@ -61,7 +66,7 @@ initializeDB().catch(console.error);
 
 // Rota padrão de verificação
 app.get('/', (req, res) => {
-    res.send('Servidor rodando!');
+    res.sendFile(path.join(__dirname, '../telas'));
 });
 
 // Rota para salvar (inserir ou atualizar) uma tarefa
