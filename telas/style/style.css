@@ -15,11 +15,12 @@
 :root {
     --main-font: "Righteous", sans-serif;
     --main-text-color: #4A0E3D;
-    --main-text-color2:#7c3a66;
+    --main-text-color2: #7c3a66;
     --main-bg-color: #FFD6F3;
     --main-card-bg-color: #ffb8ea9a;
     --main-card-bg-color2: #773968;
-    --active-icon: rgba(255, 76, 76, 0.15);;
+    --active-icon: rgba(255, 76, 76, 0.15);
+    ;
     --background-description: #B788AD;
 }
 
@@ -50,7 +51,7 @@ h1, span, p {
 
 aside#history {
     position: absolute;
-    top:15em;
+    top: 15em;
     left: 0;
     width: max-content;
 }
@@ -66,6 +67,11 @@ aside#history a {
 
 aside#history img {
     width: 5em;
+    height: auto;
+    background-color: #fff;
+    padding: 1em 1em 1em .5em;
+    border-radius: 0 10px 10px 0;
+
 }
 
 #listOpenBtn {
@@ -86,7 +92,7 @@ main {
     display: flex;
     flex-direction: column;
     justify-content: space-around;
-    position: relative;  
+    position: relative;
     width: 100%;
     /* max-width: 60em; */
 }

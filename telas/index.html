@@ -13,7 +13,7 @@
 <body>
     <main class="pomodoro">
         <button id="ativarNotificacoesBtn">🔔 Ativar notificações</button>
-        
+
         <!-- aside com ícone de histórico (abre slider) -->
         <aside id="history">
             <img src="../assets/historico.png" alt="Histórico" id="openHistoryBtn" />
@@ -25,7 +25,7 @@
             <div id="historyList">Carregando...</div>
         </div>
 
-        <!-- Modal de Configuração Estilo Novo -->
+        <!-- Modal de Configuração  -->
         <div id="configModal" class="modal">
             <div class="modal-content">
                 <span class="closeBtn">&times;</span>
@@ -84,7 +84,7 @@
                 <img src="../assets/pomodoro/TimerConfig.png" alt="Config" />
             </button>
 
-            <input type="text" placeholder="'Estudos'" id="pomoName" maxlength="20  " />
+            <input type="text" placeholder="'Estudos'" id="pomoName" maxlength="20" />
 
             <div>
                 <img src="../assets/pomodoro/pomosDone.png" alt="" />
@@ -124,33 +124,43 @@
     <aside id="musicSidebar" class="resizable-slider">
         <h2>🎵 Playlist</h2>
 
-        <!-- Container da fila -->
-        <div class="subtarefas-container" id="playlistContainer"></div>
-
         <!-- Busca -->
         <div style="margin-top:10px;">
             <input type="text" id="searchInput" placeholder="Pesquisar música..."
                 style="width:70%; padding:5px; border-radius:5px;" />
             <button id="searchBtn" style="padding:5px 10px; border-radius:5px;">🔍</button>
         </div>
+        
+        <!-- Fila -->
+        <div id="playlistContainer" class="subtarefas-container"></div>
 
-        <!-- Resultados da busca -->
+
+        <!-- Resultados -->
         <div id="searchResults" class="subtarefas-container" style="margin-top:10px;"></div>
 
         <!-- Controles -->
-        <div class="music-controls" style="margin-top:10px;">
-            <button id="playPauseBtn" disabled>▶️ / ⏸️</button>
+        <div class="music-controls">
+            <button id="prevBtn">⏮️</button>
+            <button id="playPauseBtn" disabled>▶️</button>
             <button id="nextBtn" disabled>⏭️</button>
+        </div>
+
+        <!-- Barra de progresso -->
+        <div id="progressContainer">
+            <span id="currentTime">0:00</span>
+            <input type="range" id="progressBar" min="0" max="100" value="0">
+            <span id="duration">0:00</span>
         </div>
 
         <!-- Player invisível -->
         <div id="youtubePlayer" style="width:0; height:0; display:none;"></div>
     </aside>
 
-    <!-- Botão que segue o painel -->
+    <!-- Botão de toggle -->
     <button id="musicToggleBtn">
         <img src="../assets/music/listOpen rotate.png" alt="Abrir música" />
     </button>
+
     <!-- Container do modal -->
     <div id="tasksOverlay" class="tasks-overlay" style="display:none;">
         <div class="tasks-box"></div>
@@ -162,14 +172,6 @@
             <!-- Botão (ou ícone) que abre o modal de tarefas -->
             <a href="tasks.html" id="openTasksOverlay">
                 <img src="../assets/pomodoro/tasks.png" alt="Tarefas" />
-            </a>
-
-
-            <a href="pomodoro.html" class="active" target="_self">
-                <img src="../assets/pomodoro/pomodoro.png" alt="" />
-            </a>
-            <a href="music.html">
-                <img src="../assets/pomodoro/music.png" alt="" />
             </a>
         </nav>
     </footer>

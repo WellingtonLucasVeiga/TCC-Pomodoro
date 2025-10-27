@@ -785,26 +785,27 @@ window.onYouTubeIframeAPIReady = function () {
     player = new YT.Player('youtubePlayer', {
         height: '0',
         width: '0',
-        videoId: '',
         playerVars: { autoplay: 0, controls: 0 },
         events: {
             'onStateChange': onPlayerStateChange,
-            'onError': onPlayerError // 🔹 aqui
+            'onError': onPlayerError,
+            'onReady': () => {
+                document.getElementById('playPauseBtn').disabled = false;
+                document.getElementById('nextBtn').disabled = false;
+            }
         }
     });
-    document.getElementById('playPauseBtn').disabled = false;
-    document.getElementById('nextBtn').disabled = false;
 };
 
-// toca vídeo
+// Tocar vídeo
 function playVideo(index) {
     if (!player || !playlist[index]) return;
-
     currentIndex = index;
     const videoId = playlist[index].videoId;
 
     if (playlist[index].blocked) {
         alert("🚫 Este vídeo não pode ser reproduzido.");
+        nextVideo();
         return;
     }
 
@@ -825,31 +826,35 @@ function playPause() {
 
 // Próximo vídeo na fila
 function nextVideo() {
-    if (!player || playlist.length === 0) return;
-
-    currentIndex = (currentIndex + 1) % playlist.length; // avança na fila
+    if (!playlist.length) return;
+    currentIndex = (currentIndex + 1) % playlist.length;
     playVideo(currentIndex);
 }
+
+function prevVideo() {
+    if (!playlist.length) return;
+    currentIndex = (currentIndex - 1 + playlist.length) % playlist.length;
+    playVideo(currentIndex);
+}
+
 
 function updatePlayPauseBtn() {
     document.getElementById('playPauseBtn').textContent = isPlaying ? "⏸️" : "▶️";
 }
 
 // Detecta fim de vídeo
-function onPlayerStateChange(event) {
-    if (event.data === YT.PlayerState.ENDED) {
-        nextVideo(); // avança automaticamente
-    }
+function onPlayerStateChange(e) {
+    if (e.data === YT.PlayerState.ENDED) nextVideo();
+    if (e.data === YT.PlayerState.PLAYING) startProgress();
+    if (e.data === YT.PlayerState.PAUSED) stopProgress();
 }
 
 // 🔹 detecta erro de reprodução
-function onPlayerError(event) {
-    console.warn("Erro ao reproduzir vídeo:", playlist[currentIndex].title);
+function onPlayerError() {
     playlist[currentIndex].blocked = true;
-    renderPlaylist(); // atualiza visual da lista
-    nextVideo(); // pula para o próximo
+    renderPlaylist();
+    nextVideo();
 }
-
 
 function addToQueue(video) {
     playlist.push(video);
@@ -864,23 +869,75 @@ function addToQueue(video) {
 function renderPlaylist() {
     const container = document.getElementById('playlistContainer');
     container.innerHTML = '';
-    playlist.forEach((item, index) => {
-        const div = document.createElement('div');
-        div.classList.add('subtarefa');
-        div.textContent = `🎶 ${item.title}`;
-        div.style.cursor = item.blocked ? 'not-allowed' : 'pointer';
-        div.style.color = item.blocked ? 'gray' : '';
 
-        if (item.blocked) {
-            div.title = "🚫 Não pode ser reproduzido (copyright ou bloqueio).";
-        } else {
-            div.title = "";
-            div.addEventListener('click', () => playVideo(index));
+    playlist.forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'musica-item';
+        if (item.blocked) div.classList.add('blocked');
+
+        const title = document.createElement('span');
+        title.textContent = item.title;
+        if (!item.blocked) {
+            title.style.cursor = 'pointer';
+            title.addEventListener('click', () => playVideo(i));
         }
 
+        const removeBtn = document.createElement('button');
+        removeBtn.className = 'musica-remove';
+        removeBtn.textContent = '✖';
+        removeBtn.addEventListener('click', () => {
+            playlist.splice(i, 1);
+            if (i === currentIndex) nextVideo();
+            renderPlaylist();
+        });
+
+        div.appendChild(title);
+        div.appendChild(removeBtn);
         container.appendChild(div);
     });
 }
+
+// ------------------ PROGRESSO ------------------
+function startProgress() {
+    stopProgress();
+    progressTimer = setInterval(updateProgress, 500);
+}
+
+function stopProgress() {
+    if (progressTimer) clearInterval(progressTimer);
+}
+
+function updateProgress() {
+    const duration = player.getDuration();
+    const current = player.getCurrentTime();
+    const percent = (current / duration) * 100;
+
+    const progressBar = document.getElementById('progressBar');
+    const currentTimeEl = document.getElementById('currentTime');
+    const durationEl = document.getElementById('duration');
+
+    progressBar.value = percent || 0;
+    currentTimeEl.textContent = formatTime(current);
+    durationEl.textContent = formatTime(duration);
+}
+
+function formatTime(s) {
+    if (!s) return '0:00';
+    const m = Math.floor(s / 60);
+    const sec = Math.floor(s % 60).toString().padStart(2, '0');
+    return `${m}:${sec}`;
+}
+
+// Arrastar o slider
+document.getElementById('progressBar').addEventListener('input', (e) => {
+    const duration = player.getDuration();
+    const seekTo = (e.target.value / 100) * duration;
+    player.seekTo(seekTo, true);
+});
+
+document.getElementById('playPauseBtn').addEventListener('click', playPause);
+document.getElementById('nextBtn').addEventListener('click', nextVideo);
+document.getElementById('prevBtn').addEventListener('click', prevVideo);
 
 // busca
 const searchInput = document.getElementById('searchInput');
@@ -912,7 +969,7 @@ searchBtn.addEventListener('click', async () => {
 
             const div = document.createElement('div');
             div.classList.add('subtarefa');
-            div.textContent = item.snippet.title + ' ➕';
+            div.textContent = item.snippet.title;
             div.style.cursor = embeddable ? 'pointer' : 'not-allowed';
             if (!embeddable) div.title = "🚫 Este vídeo não pode ser reproduzido (copyright ou bloqueio).";
 

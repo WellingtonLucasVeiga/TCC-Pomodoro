@@ -87,7 +87,6 @@
 }
 
 /* -------------------- Modal de configuração atualizado -------------------- */
-/* Modal Estilo Novo */
 /* Modal geral */
 .modal {
   display: none;
@@ -202,76 +201,6 @@ input[type="number"]:focus {
   text-align: center;
 }
 
-.music-search, .search-results, .search-results .subtarefas-container {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-}
-
-.music-search input {
-  flex: 1;
-  padding: 5px;
-  border-radius: 5px;
-  border: none;
-  background: #333;
-  color: #fff;
-}
-
-.music-search button {
-  padding: 5px 10px;
-  border-radius: 5px;
-  border: none;
-  background: #555;
-  color: #fff;
-  cursor: pointer;
-}
-
-.search-results .subtarefa, #playlistContainer div.subtarefa {
-  background: #2a2a2a;
-  padding: 8px;
-  border-radius: 6px;
-  cursor: pointer;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.search-results div.subtarefa:hover, #playlistContainer div.subtarefa:hover {
-  background: #3a3a3a;
-}
-
-.search-results .add-btn {
-  background: #4caf50;
-  border: none;
-  color: #fff;
-  padding: 2px 6px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.search-results .add-btn:hover {
-  background: #45a049;
-}
-
-.music-controls {
-  display: flex;
-  justify-content: space-around;
-  margin-top: 10px;
-}
-
-.music-controls button {
-  background: #333;
-  border: none;
-  color: white;
-  padding: 8px 15px;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.music-controls button:hover {
-  background: #555;
-}
-
 /* Slider lateral do histórico (usa o aside#history existente) */
 #history {
   position: fixed;
@@ -284,7 +213,7 @@ input[type="number"]:focus {
 #historySlider {
   position: fixed;
   top: 0;
-  left: -320px;
+  left: -298px;
   width: 300px;
   height: 100vh;
   background: #111;
@@ -379,6 +308,135 @@ input[type="number"]:focus {
   height: 20em;
   position: relative;
   border-radius: 50%;
+}
+
+.musica-item span {
+  font-size: 1em;
+}
+
+#searchResults {
+  max-height: 180px;
+
+  overflow-y: auto;
+  padding-right: 5px;
+}
+
+#searchResults::-webkit-scrollbar,
+#playlistContainer::-webkit-scrollbar {
+  width: 6px;
+}
+
+#searchResults::-webkit-scrollbar-thumb,
+#playlistContainer::-webkit-scrollbar-thumb {
+  background: #666;
+  border-radius: 10px;
+}
+
+#searchResults::-webkit-scrollbar-thumb:hover,
+#playlistContainer::-webkit-scrollbar-thumb:hover {
+  background: #888;
+}
+
+#searchResults::-webkit-scrollbar-track,
+#playlistContainer::-webkit-scrollbar-track {
+  background: #222;
+}
+
+.music-search, #searchResults, #searchResults .subtarefas-container {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+}
+
+.music-search input {
+  flex: 1;
+  padding: 5px;
+  border-radius: 5px;
+  border: none;
+  background: #333;
+  color: #fff;
+}
+
+.music-search button {
+  padding: 5px 10px;
+  border-radius: 5px;
+  border: none;
+  background: #555;
+  color: #fff;
+  cursor: pointer;
+}
+
+#searchResults .subtarefa, #playlistContainer div.subtarefa {
+  background: #2a2a2a;
+  padding: 8px;
+  border-radius: 6px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: .9em;
+}
+
+#searchResults div.subtarefa:hover, #playlistContainer div.subtarefa:hover {
+  background: #3a3a3a;
+}
+
+#searchResults .add-btn {
+  background: #4caf50;
+  border: none;
+  color: #fff;
+  padding: 2px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+#searchResults .add-btn:hover {
+  background: #45a049;
+}
+
+.music-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 15px;
+}
+
+.music-controls button {
+  background: #333;
+  border: none;
+  color: white;
+  padding: 10px 15px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 1.2em;
+  transition: background 0.2s;
+}
+
+#progressContainer {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.8em;
+}
+
+#progressBar {
+  flex-grow: 1;
+  appearance: none;
+  height: 5px;
+  background: #555;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#progressBar::-webkit-slider-thumb {
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #da90c7;
 }
 
 .play-btn {
@@ -501,11 +559,11 @@ input[type="number"]:focus {
   transition: background 0.2s;
 }
 
-.search-results .subtarefa:hover {
+#searchResults .subtarefa:hover {
   background: #3a3a3a;
 }
 
-.search-results .subtarefa-ghost {
+#searchResults .subtarefa-ghost {
   opacity: 0.6;
   background: #555;
 }
@@ -516,7 +574,6 @@ input[type="number"]:focus {
   top: 80px;
   right: 0px;
   width: 40px;
-  height: 40px;
   border: none;
   background: transparent;
   cursor: pointer;
@@ -568,15 +625,71 @@ input[type="number"]:focus {
   color: #fff;
 }
 
-.music-controls button {
-  background: #333;
-  border: none;
-  color: white;
-  padding: 10px;
-  margin: 5px;
-  border-radius: 8px;
-  cursor: pointer;
+#playlistContainer {
+  max-height: 180px;
+  /* ou ajuste conforme o design do seu sidebar */
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  scroll-behavior: smooth;
+  padding-right: 4px;
 }
+
+/* Barra de rolagem discreta */
+#playlistContainer::-webkit-scrollbar {
+  width: 6px;
+}
+
+#playlistContainer::-webkit-scrollbar-thumb {
+  background: #555;
+  border-radius: 4px;
+}
+
+#playlistContainer::-webkit-scrollbar-thumb:hover {
+  background: #777;
+}
+
+
+#playlistContainer .musica-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #2e2e2e;
+  color: #fff;
+  border-radius: 8px;
+  padding: 10px 12px;
+  margin-bottom: 8px;
+  font-size: 0.9em;
+  transition: background 0.3s;
+}
+
+#playlistContainer .musica-item:hover {
+  background: #3b3b3b;
+}
+
+#playlistContainer .musica-item.blocked {
+  background: #444;
+  color: #888;
+  cursor: not-allowed;
+}
+
+/* botão remover */
+.musica-remove {
+  background: transparent;
+  border: none;
+  color: #ff5555;
+  font-size: 1.1em;
+  cursor: pointer;
+  margin-left: 8px;
+  transition: color 0.2s;
+}
+
+.musica-remove:hover {
+  color: #ff8888;
+}
+
 
 .music-controls button:hover {
   background: #555;
