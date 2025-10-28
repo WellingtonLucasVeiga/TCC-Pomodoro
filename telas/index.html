@@ -54,18 +54,20 @@
                         <input type="number" id="pausaLongaValue" min="5" max="30" value="15"> <span>min</span>
                     </div>
                 </div>
-                <label>
-                    <input type="checkbox" id="autoStartNextPomodoro" />
-                    Iniciar automaticamente o próximo Pomodoro
+                <br>
+                <label class="pausas-automaticas">
+                    <input type="checkbox" id="autoStartNextPomodoro" /> Começar pomodoro após Pausa
                 </label>
+                <br>
 
-                <label>
+                <label class="pausas-automaticas">
                     <input type="checkbox" id="autoStartNextBreak" />
-                    Iniciar automaticamente a pausa curta
+                    Começar pausa curta após Pomodoro
                 </label>
+                <br>
 
                 <div class="contador-pausas">
-                    <label for="numPausasAntesLonga">Número de pausas curtas antes da pausa longa:</label>
+                    <label for="numPausasAntesLonga">Pausas curtas antes da pausa longa:</label>
                     <input type="number" id="numPausasAntesLonga" min="1" max="5" value="4" />
                 </div>
 
@@ -130,7 +132,7 @@
                 style="width:70%; padding:5px; border-radius:5px;" />
             <button id="searchBtn" style="padding:5px 10px; border-radius:5px;">🔍</button>
         </div>
-        
+
         <!-- Fila -->
         <div id="playlistContainer" class="subtarefas-container"></div>
 

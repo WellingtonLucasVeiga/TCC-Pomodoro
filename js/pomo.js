@@ -25,9 +25,8 @@ somPausaLonga.load();
 
 // Stop button (custom)
 const stopBtn = document.createElement("button");
+stopBtn.className = "stop-btn";
 stopBtn.textContent = "⏹️";
-stopBtn.style.marginLeft = "10px";
-stopBtn.style.display = "none";
 playCheckbox.parentElement.appendChild(stopBtn);
 
 // Timer
@@ -157,7 +156,6 @@ salvarConfigBtn.addEventListener("click", () => {
 
     localStorage.setItem("configPomodoro", JSON.stringify(config));
 
-    // Atualiza o monitor
     // Atualiza o monitor
     const modoAtivo = statusTextPomo.textContent.trim().toLowerCase();
     let novoTempo = 0;
@@ -1007,7 +1005,6 @@ document.getElementById('musicToggleBtn').addEventListener('click', () => docume
 document.querySelectorAll('.resizable-slider').forEach(slider => {
     const handle = document.createElement('div');
     handle.style.width = '6px';
-    handle.style.cursor = 'ew-resize';
     handle.style.position = 'absolute';
     handle.style.top = '0';
     handle.style.right = '0';
@@ -1015,34 +1012,4 @@ document.querySelectorAll('.resizable-slider').forEach(slider => {
     handle.style.zIndex = '2000';
     slider.style.position = 'fixed'; // garante posicionamento correto
     slider.appendChild(handle);
-
-    // 🔹 Defina aqui seus limites
-    const MIN_WIDTH = 250; // largura mínima em pixels
-    const MAX_WIDTH = 700; // largura máxima opcional
-
-    handle.addEventListener('mousedown', e => {
-        e.preventDefault();
-        document.body.style.userSelect = 'none';
-        const startX = e.clientX;
-        const startWidth = slider.offsetWidth;
-
-        function onMouseMove(e) {
-            let newWidth = startWidth + (e.clientX - startX);
-
-            // 🔒 Aplicar limites
-            if (newWidth < MIN_WIDTH) newWidth = MIN_WIDTH;
-            if (newWidth > MAX_WIDTH) newWidth = MAX_WIDTH;
-
-            slider.style.width = newWidth + 'px';
-        }
-
-        function onMouseUp() {
-            document.removeEventListener('mousemove', onMouseMove);
-            document.removeEventListener('mouseup', onMouseUp);
-            document.body.style.userSelect = '';
-        }
-
-        document.addEventListener('mousemove', onMouseMove);
-        document.addEventListener('mouseup', onMouseUp);
-    });
 });
