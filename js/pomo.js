@@ -9,6 +9,7 @@ let tempoPausaLongaMin = 15, tempoPausaLongaSec = 0;
 const tempoEl = document.getElementById("tempoDecorrido");
 const modoAtualEl = document.getElementById("modoAtual");
 const playCheckbox = document.querySelector(".play-btn");
+const pomoTimer = document.querySelector("#pomoTimer")
 const pomoNameInput = document.getElementById("pomoName");
 const pomosFeitosEl = document.querySelector('#pomoInfo span');
 const returnButton = document.getElementById('returnBtn');
@@ -209,46 +210,49 @@ function iniciarPausaLonga() {
     iniciarPomodoro();
 }
 
-
+let tempoMaxSegundos = 0;
+let timerAtivo = false;
 
 function iniciarPomodoro() {
+    // se já está rodando, não reinicia
+    if (timerAtivo) return;
+
     stopBtn.style.display = "inline-block";
     returnButton.style.display = "none";
     proceedButton.style.display = "none";
     tempoEl.style.display = "block";
 
-    segundos = 0;
-    tempoEl.textContent = formatarTempo(segundos);
-
     const modo = statusTextPomo.textContent.trim().toLowerCase();
     const config = JSON.parse(localStorage.getItem("configPomodoro")) || {};
-    let tempoMaxSegundos = 0;
 
     if (modo === 'pomodoro') tempoMaxSegundos = (config.pomodoro || tempoPomodoroMin) * 60;
     else if (modo === 'pausa curta') tempoMaxSegundos = (config.pausaCurta || tempoPausaCurtaMin) * 60;
     else if (modo === 'pausa longa') tempoMaxSegundos = (config.pausaLonga || tempoPausaLongaMin) * 60;
 
+    // se for primeira vez iniciando, reseta o tempo
+    if (segundos === 0) tempoEl.textContent = formatarTempo(segundos);
+
     clearInterval(timerInterval);
+    timerAtivo = true;
+
     timerInterval = setInterval(() => {
         segundos++;
         tempoEl.textContent = formatarTempo(segundos);
 
-        // Timer terminou
         if (segundos >= tempoMaxSegundos) {
             clearInterval(timerInterval);
+            timerAtivo = false;
 
             salvarPomodoro(segundos);
 
             const modoFinalizado = modo;
 
-            // Aviso de finalizado por 3s
             modoAtualEl.textContent = "✅ Finalizado!";
             tocarSomFim(modoFinalizado);
             notificarFim(modoFinalizado);
 
             if (!historyOpen) toggleHistory();
 
-            // Volta os botões e o play
             returnButton.style.display = "inline-block";
             proceedButton.style.display = "inline-block";
             stopBtn.style.display = "none";
@@ -257,7 +261,7 @@ function iniciarPomodoro() {
             segundos = 0;
             tempoEl.textContent = formatarTempo(segundos);
 
-            // Auto-start apenas se estiver ativado
+            // Auto-start
             if (modoFinalizado === "pomodoro" && config.autoStartNextBreak) {
                 contadorPausasCurta++;
                 if (contadorPausasCurta >= (config.numPausasAntesLonga || 4)) {
@@ -270,15 +274,14 @@ function iniciarPomodoro() {
                 iniciarPomodoro();
             }
         }
-
     }, 1000);
 }
 
-
-
 function pausarPomodoro() {
     clearInterval(timerInterval);
+    timerAtivo = false;
 }
+
 
 function pararPomodoro() {
     // Salva o pomodoro antes de zerar o timer
@@ -343,45 +346,50 @@ function monitorShow() {
     document.getElementById("pomodoroMonitor").classList.add("show");
     document.getElementById("modoAtual").classList.add("show");
 }
-
 async function salvarPomodoro(tempoDecorrido) {
-    // Pega o nome do pomodoro (ou usa "Sem título" como padrão)
+    // Nome do pomodoro
     const nomeBase = pomoNameInput?.value?.trim() || "Sem título";
 
-    // Carrega histórico atual do localStorage
+    // Carrega histórico atual
     let historico = JSON.parse(localStorage.getItem("pomodoroHistorico")) || [];
 
-    // Usa o tempo decorrido recebido (em segundos)
+    // Tempo em segundos
     const duracaoSegundos = Number(tempoDecorrido) || 0;
 
-    // Cria a nova entrada do histórico
+    // Cria o novo registro com data formatada (data + hora)
+    const agora = new Date();
+    const dataFormatada = agora.toLocaleString("pt-BR", {
+        dateStyle: "short",
+        timeStyle: "short"
+    });
+
     const entrada = {
         id: Date.now() * 1000 + Math.floor(Math.random() * 1000),
         nome: nomeBase,
         duracaoSec: duracaoSegundos,
-        data: new Date().toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }),
+        data: dataFormatada, // ✅ sempre salva a data
     };
 
-
-    // Adiciona ao histórico local
+    // Adiciona ao histórico local e atualiza o localStorage
     historico.push(entrada);
     localStorage.setItem("pomodoroHistorico", JSON.stringify(historico));
 
-    // Atualiza a interface
+    // Atualiza interface
     mostrarHistorico();
     mostrarMensagem(nomeBase);
 
-    // --- Envia ao backend ---
+    // --- Envia também ao backend ---
     try {
         const token = localStorage.getItem("token");
         if (!token) {
-            window.location.href = "login.html"; // se não estiver logado
+            console.warn("Usuário não autenticado — salvando apenas localmente.");
             return;
         }
 
         const body = {
             nome: entrada.nome,
             duracaoSec: entrada.duracaoSec,
+            data: entrada.data, // ✅ envia a data também ao servidor
         };
 
         const res = await fetch("http://localhost:3000/api/pomo", {
@@ -395,9 +403,9 @@ async function salvarPomodoro(tempoDecorrido) {
 
         const data = await res.json();
 
-        if (res.ok) {
+        if (res.ok && data.id) {
             console.log("Pomodoro salvo no servidor, id:", data.id);
-            entrada.serverId = data.id; // salva o id do servidor
+            entrada.serverId = data.id;
             localStorage.setItem("pomodoroHistorico", JSON.stringify(historico));
         } else {
             console.warn("Erro ao salvar pomodoro no servidor:", data);
@@ -406,6 +414,7 @@ async function salvarPomodoro(tempoDecorrido) {
         console.error("Falha ao enviar pomodoro ao backend:", err);
     }
 }
+
 
 
 
@@ -927,11 +936,11 @@ function formatTime(s) {
 }
 
 // Arrastar o slider
-document.getElementById('progressBar').addEventListener('input', (e) => {
-    const duration = player.getDuration();
-    const seekTo = (e.target.value / 100) * duration;
-    player.seekTo(seekTo, true);
-});
+// document.getElementById('progressBar').addEventListener('input', (e) => {
+//     const duration = player.getDuration();
+//     const seekTo = (e.target.value / 100) * duration;
+//     player.seekTo(seekTo, true);
+// });
 
 document.getElementById('playPauseBtn').addEventListener('click', playPause);
 document.getElementById('nextBtn').addEventListener('click', nextVideo);

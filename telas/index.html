@@ -62,7 +62,7 @@
 
                 <label class="pausas-automaticas">
                     <input type="checkbox" id="autoStartNextBreak" />
-                    Começar pausa curta após Pomodoro
+                    Começar pausas após Pomodoro
                 </label>
                 <br>
 
@@ -127,7 +127,7 @@
         <h2>🎵 Playlist</h2>
 
         <!-- Busca -->
-        <div style="margin-top:10px;">
+        <div style="margin-top:10px;" id="music-search">
             <input type="text" id="searchInput" placeholder="Pesquisar música..."
                 style="width:70%; padding:5px; border-radius:5px;" />
             <button id="searchBtn" style="padding:5px 10px; border-radius:5px;">🔍</button>
@@ -148,11 +148,11 @@
         </div>
 
         <!-- Barra de progresso -->
-        <div id="progressContainer">
+        <!-- <div id="progressContainer">
             <span id="currentTime">0:00</span>
             <input type="range" id="progressBar" min="0" max="100" value="0">
             <span id="duration">0:00</span>
-        </div>
+        </div> -->
 
         <!-- Player invisível -->
         <div id="youtubePlayer" style="width:0; height:0; display:none;"></div>
@@ -178,8 +178,8 @@
         </nav>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
     <script src="../js/pomo.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sortablejs@1.15.0/Sortable.min.js"></script>
 </body>
 
 </html>

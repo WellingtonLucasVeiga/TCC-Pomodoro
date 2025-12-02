@@ -1,7 +1,6 @@
-
-
 async function carregarTarefasDoUsuario() {
     inicializarSortables();
+
     const token = localStorage.getItem("token");
     if (!token) {
         alert("Usuário não está logado!");
@@ -9,7 +8,20 @@ async function carregarTarefasDoUsuario() {
     }
 
     try {
-        const res = await fetch("http://localhost:3000/tasks", { headers: { "Authorization": "Bearer " + token } });
+        const res = await fetch("http://localhost:3000/tasks", {
+            method: "GET",
+            headers: {
+                "Authorization": `Bearer ${token}`,
+                "Content-Type": "application/json"
+            }
+        });
+
+        // 👉 Se o servidor rejeitar o token, mostre o erro no console
+        if (!res.ok) {
+            const erro = await res.json().catch(() => ({}));
+            console.error("❌ Erro ao carregar tarefas:", erro.erro || res.statusText);
+            return;
+        }
 
         const tasks = await res.json();
 
@@ -18,9 +30,8 @@ async function carregarTarefasDoUsuario() {
             return;
         }
 
-
-        const container = document.getElementById('taskListas');
-        container.innerHTML = ""; // limpa tarefas antigas
+        const container = document.getElementById("taskListas");
+        container.innerHTML = "";
 
         tasks.forEach(t => {
             const taskHTML = `
@@ -40,14 +51,14 @@ async function carregarTarefasDoUsuario() {
                         <section class="taskDesc">
                             <textarea rows="2" class="adjustTextArea">${t.descricao}</textarea>
                             <div class="subtarefas-container">
-                                ${t.subtarefas.map(s => `<div class="subtarefa"><textarea>${s}</textarea></div>`).join('')}
+                                ${(t.subtarefas || []).map(s => `<div class="subtarefa"><textarea>${s}</textarea></div>`).join('')}
                                 <button class="addSubTask">
                                     <img src="../assets/tasks/BtnAddSubtask.png" alt="">
                                     <span>Adicionar Subtarefa..</span>
                                 </button>
                             </div>
                             <div class="taskImages">
-                                ${t.imagens.map(img => `<img src="${img}" class="imagem-tarefa" />`).join('')}
+                                ${(t.imagens || []).map(img => `<img src="${img}" class="imagem-tarefa" />`).join('')}
                             </div>
                         </section>
                     </div>
@@ -56,13 +67,14 @@ async function carregarTarefasDoUsuario() {
             container.insertAdjacentHTML("beforeend", taskHTML);
         });
 
-        inicializarSortables(); // garante que drag-and-drop funcione
-        document.querySelectorAll('.adjustTextArea').forEach(aplicarAutoAjuste);
+        inicializarSortables();
+        document.querySelectorAll(".adjustTextArea").forEach(aplicarAutoAjuste);
 
     } catch (err) {
-        console.error("Erro ao carregar tarefas:", err);
+        console.error("⚠️ Erro ao carregar tarefas:", err);
     }
 }
+
 
 
 
@@ -75,14 +87,13 @@ function inicializarListenerSalvar(tarefaElemento) {
         return;
     }
 
-    // Exemplo: salvar automaticamente ao mudar o título
-    const tituloInput = tarefaElemento.querySelector(".task-title");
-    const descricaoInput = tarefaElemento.querySelector(".task-desc");
+    const tituloInput = tarefaElemento.querySelector(".taskTitle");
+    const descricaoInput = tarefaElemento.querySelector(".adjustTextArea");
 
     if (tituloInput) {
         tituloInput.addEventListener("input", async () => {
             await salvarAlteracaoTarefa(tarefaElemento.dataset.id, {
-                nome: tituloInput.textContent.trim(),
+                titulo: tituloInput.value.trim(),
             }, token);
         });
     }
@@ -90,11 +101,12 @@ function inicializarListenerSalvar(tarefaElemento) {
     if (descricaoInput) {
         descricaoInput.addEventListener("input", async () => {
             await salvarAlteracaoTarefa(tarefaElemento.dataset.id, {
-                descricao: descricaoInput.textContent.trim(),
+                descricao: descricaoInput.value.trim(),
             }, token);
         });
     }
 }
+
 
 // Salvar alterações da tarefa
 async function salvarAlteracaoTarefa(id, dados, token) {
@@ -138,7 +150,7 @@ btnAdicionar.addEventListener('click', () => {
                 <section class="upload-container">
                     <label class="custom-file-label" style="cursor:pointer;">
                         <img src="../assets/tasks/addImage.png" alt="Botão Upload" />
-                        <input type="file" class="file-input" accept="image/png, image/gif, image/jpeg" style="display:none" />
+                        <input type="file" class="file-input" accept="image/png, image/gif, image/jpeg" multiple style="display:none" />
                     </label>
                 </section>
                 <section class="taskDesc">
@@ -156,20 +168,28 @@ btnAdicionar.addEventListener('click', () => {
     `);
 
     const novaTarefa = container.lastElementChild;
+    const inputImagens = novaTarefa.querySelector(".file-input");
 
-    // 🔹 Salva tarefa vazia no banco
-    fetch('http://localhost:3000/tasks', {
-        method: 'POST',
+    // 🔹 Cria o FormData (permite enviar arquivos)
+    const formData = new FormData();
+    formData.append("titulo", ""); // vazio por enquanto
+    formData.append("descricao", "");
+    formData.append("subtarefas", JSON.stringify([]));
+
+    // se o usuário já tiver selecionado imagens
+    if (inputImagens && inputImagens.files.length > 0) {
+        for (const file of inputImagens.files) {
+            formData.append("imagens", file); // várias imagens
+        }
+    }
+
+    // 🔹 Envia usando fetch sem JSON.stringify
+    fetch("http://localhost:3000/tasks", {
+        method: "POST",
         headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer ${token}` // envia token corretamente
+            Authorization: `Bearer ${token}`, // só o header de auth, sem content-type manual
         },
-        body: JSON.stringify({
-            titulo: '',
-            descricao: '',
-            imagens: [],
-            subtarefas: []
-        }),
+        body: formData,
     })
         .then(async res => {
             if (!res.ok) {
@@ -180,10 +200,10 @@ btnAdicionar.addEventListener('click', () => {
         })
         .then(data => {
             if (data.id) {
-                novaTarefa.dataset.id = data.id; // vincula ID do banco
+                novaTarefa.dataset.id = data.id;
                 inicializarListenerSalvar(novaTarefa);
                 inicializarSortables();
-                console.log("Tarefa criada com sucesso:", data.id);
+                console.log("✅ Tarefa criada com sucesso:", data.id);
             }
         })
         .catch(err => {
@@ -191,9 +211,10 @@ btnAdicionar.addEventListener('click', () => {
             alert("Erro ao salvar a tarefa. Veja o console para detalhes.");
         });
 
-    novaTarefa.querySelectorAll('.adjustTextArea').forEach(aplicarAutoAjuste);
+    novaTarefa.querySelectorAll(".adjustTextArea").forEach(aplicarAutoAjuste);
     inicializarSortables();
 });
+
 
 
 // Permite arrastar subtarefas
@@ -298,74 +319,63 @@ document.querySelectorAll('.tarefa').forEach(tarefa => {
 });
 
 // Escuta as mudanças nos checkboxes das tarefas
-document.getElementById('taskListas').addEventListener('change', e => {
+document.getElementById('taskListas').addEventListener('change', async (e) => {
     const input = e.target;
-    if (input.type === 'checkbox') {
-        const tarefa = input.closest('.tarefa');
-        if (!tarefa) return;
+    if (input.type !== 'checkbox') return; // só reage a checkboxes
 
-        const id = tarefa.dataset.id;
-        if (!id) {
-            alert('Essa tarefa ainda não foi salva no banco.');
-            // desmarca o checkbox porque não pode concluir
-            input.checked = false;
-            return;
+    const tarefa = input.closest('.tarefa');
+    if (!tarefa) return;
+
+    const id = tarefa.dataset.id;
+    if (!id) {
+        alert('Essa tarefa ainda não foi salva no banco.');
+        input.checked = false;
+        return;
+    }
+
+    const token = localStorage.getItem("token");
+    if (!token) {
+        alert("Usuário não autenticado!");
+        input.checked = false;
+        return;
+    }
+
+    try {
+        const url = input.checked
+            ? "http://localhost:3000/tasks/concluir"
+            : "http://localhost:3000/tasks/desfazer";
+
+        const res = await fetch(url, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`,
+            },
+            body: JSON.stringify({ id }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.status === "concluida") {
+            tarefa.classList.add("fade-out");
+            tarefa.addEventListener("animationend", () => {
+                tarefa.remove();
+                mostrarPopup("Tarefa concluída!");
+            }, { once: true });
+        }
+        else if (res.ok && data.status === "pendente") {
+            tarefa.classList.remove("fade-out");
+            mostrarPopup("Tarefa marcada como pendente!");
+        }
+        else if (data.erro) {
+            mostrarPopup("Erro: " + data.erro);
+            input.checked = !input.checked; // desfaz
         }
 
-        if (input.checked) {
-            fetch('http://localhost:3000/tasks/concluir', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'Authorization': `Bearer ${token}` // token precisa existir no seu frontend
-                },
-                body: JSON.stringify({ id }),
-            })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'concluida') {
-                        // Adiciona a animação fade out
-                        tarefa.classList.add('fade-out');
-
-                        // Espera a animação acabar antes de remover
-                        tarefa.addEventListener('animationend', () => {
-                            tarefa.remove();
-                            mostrarPopup('Tarefa concluída!');
-                        }, { once: true });
-
-                    } else if (data.erro) {
-                        mostrarPopup('Erro: ' + data.erro);
-                        input.checked = false; // desfaz o checkbox
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                    mostrarPopup('Erro ao concluir tarefa');
-                    input.checked = false; // desfaz o checkbox
-                });
-        }
-        // Se o checkbox for desmarcado, desfaz a conclusão
-        else {
-            fetch('http://localhost:3000/tasks/desfazer', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ id }),
-            })
-                .then(res => res.json())
-                .then(data => {
-                    if (data.status === 'pendente') {
-                        tarefa.classList.remove('fade-out');
-                        mostrarPopup('Tarefa marcada como pendente!');
-                    } else if (data.erro) {
-                        mostrarPopup('Erro: ' + data.erro);
-                        input.checked = true; // desfaz o checkbox
-                    }
-                })
-                .catch(err => {
-                    console.error(err);
-                    mostrarPopup('Erro ao desfazer conclusão');
-                    input.checked = true; // desfaz o checkbox
-                });
-        }
+    } catch (err) {
+        console.error("Erro ao atualizar tarefa:", err);
+        mostrarPopup("Erro de conexão com o servidor");
+        input.checked = !input.checked; // desfaz o estado
     }
 });
+

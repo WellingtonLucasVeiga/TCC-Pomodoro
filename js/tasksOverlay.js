@@ -65,29 +65,95 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 async function salvarTarefa(tarefa) {
-  const id = tarefa.dataset.id; // se existir, atualiza
+  console.log("💾 Iniciando salvamento da tarefa...");
+
+  const id = tarefa.dataset.id;
   const titulo = tarefa.querySelector('.taskTitle').value;
   const descricao = tarefa.querySelector('.adjustTextArea').value;
-  const imagens = Array.from(tarefa.querySelectorAll('.imagem-tarefa')).map(img => img.src);
+  const token = localStorage.getItem("token");
   const subtarefas = Array.from(tarefa.querySelectorAll('.subtarefa textarea')).map(t => t.value);
 
+  const imagensExistentes = Array.from(tarefa.querySelectorAll('.imagem-tarefa')).map(img => img.src);
+  console.log("📸 Imagens existentes:", imagensExistentes);
+
+  const url = id ? `http://localhost:3000/tasks/${id}` : `http://localhost:3000/tasks`;
+  const method = id ? "PUT" : "POST";
+  console.log(`🔹 Enviando requisição ${method} para: ${url}`);
+
   try {
-    const res = await fetch('http://localhost:3000/tasks', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ id, titulo, descricao, imagens, subtarefas }),
+    // 🔹 1. Cria ou atualiza a tarefa
+    const res = await fetch(url, {
+      method,
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": `Bearer ${token}`,
+      },
+      body: JSON.stringify({ titulo, descricao, subtarefas, imagens: imagensExistentes })
     });
+
+    console.log("📤 Resposta da tarefa recebida:", res.status);
+
     const data = await res.json();
-    if (data.status === 'atualizado') {
-      console.log('Tarefa atualizada com sucesso!');
-    } else if (data.status === 'criado') {
-      tarefa.dataset.id = data.id;
-      console.log('Tarefa criada com sucesso!');
+    console.log("📦 Resposta JSON da tarefa:", data);
+
+    const taskId = id || data.id;
+    tarefa.dataset.id = taskId;
+    console.log(`✅ ${method === "PUT" ? "Tarefa atualizada" : "Tarefa criada"} com ID:`, taskId);
+
+    // 🔹 2. Verifica se há novas imagens
+    const fileInput = tarefa.querySelector('.file-input');
+    if (!fileInput) {
+      console.log("⚠️ Nenhum input de arquivo encontrado.");
+      return;
     }
+
+    console.log("🧾 Arquivos selecionados:", fileInput.files.length);
+
+    if (fileInput.files.length > 0) {
+      for (const file of fileInput.files) {
+        console.log("⬆️ Enviando imagem:", file.name);
+
+        const formData = new FormData();
+        formData.append("imagem", file);
+
+        const uploadRes = await fetch(`http://localhost:3000/tasks/upload/${taskId}`, {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${token}`,
+          },
+          body: formData
+        });
+
+        console.log("📤 Resposta do upload:", uploadRes.status);
+
+        const uploadData = await uploadRes.json();
+        console.log("📦 Retorno do upload:", uploadData);
+
+        if (uploadData.sucesso) {
+          const taskImages = tarefa.querySelector('.taskImages');
+          const imgEl = document.createElement('img');
+          imgEl.src = uploadData.imagem;
+          imgEl.classList.add('imagem-tarefa');
+          taskImages.appendChild(imgEl);
+          console.log("🖼️ Imagem adicionada ao DOM:", uploadData.imagem);
+        } else {
+          console.warn("⚠️ Falha no upload da imagem:", uploadData);
+        }
+      }
+
+      fileInput.value = "";
+      console.log("🧹 Input de imagem limpo após upload.");
+    } else {
+      console.log("📭 Nenhum novo arquivo para enviar.");
+    }
+
   } catch (err) {
-    console.error('Erro ao salvar tarefa:', err);
+    console.error("❌ Erro ao salvar tarefa:", err);
   }
 }
+
+
+
 
 
 // helpers (como antes)

@@ -26,6 +26,7 @@ app.use(express.static(path.join(__dirname, '../telas')));
 app.use(express.static(path.join(__dirname, '../telas'))); // HTML principal
 app.use('/assets', express.static(path.join(__dirname, '../assets'))); // Imagens e ícones
 app.use('/js', express.static(path.join(__dirname, '../js'))); // Scripts JS
+app.use("/uploads", express.static("uploads")); // permite acessar imagens pelo navegador
 
 app.get('/', (req, res) => {
     res.sendFile(path.join(__dirname, '../telas/index.html'));

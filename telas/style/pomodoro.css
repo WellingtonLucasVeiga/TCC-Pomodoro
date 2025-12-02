@@ -29,6 +29,13 @@
 .stop-btn {
   margin-left: 10px;
   display: none;
+  position: absolute;
+  top: 50%;
+  left: -5em;
+  transform: translateY(-50%);
+  font-size: 2em;
+  border: none;
+  cursor: pointer;
 }
 
 #pomoTimer, #pomoInfo {
@@ -285,10 +292,6 @@ input[type="number"]:focus {
   width: 100%;
 }
 
-.dropdown-wrapper img {
-  width: 1.2em;
-}
-
 #historyList p+div {
   color: #999;
   display: block;
@@ -302,9 +305,9 @@ input[type="number"]:focus {
   border-radius: 8px;
 }
 
-.resizable-slider div:last-child:hover {
+/* .resizable-slider div:last-child:hover {
   background: rgba(255, 255, 255, 0.15);
-}
+} */
 
 /* botão do ícone do histórico */
 #openHistoryBtn {
@@ -629,11 +632,18 @@ input[type="number"]:focus {
   box-shadow: -2px 0 8px rgba(0, 0, 0, 0.5);
   transition: right 0.3s ease-in-out;
   z-index: 1000;
-  padding: 40px;
+  padding: 10px;
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 15px;
   font-size: 1.7em;
+}
+
+#music-search {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
 }
 
 #musicSidebar.active {
@@ -718,9 +728,7 @@ input[type="number"]:focus {
   color: #ff8888;
 }
 
-.music-controls
-
-.music-controls button:hover {
+.music-controls .music-controls button:hover {
   background: #555;
 }
 
@@ -888,8 +896,4 @@ select {
   cursor: pointer;
   font-size: 18px;
   transition: transform 0.2s;
-}
-
-.delete-entry-btn:hover {
-  transform: scale(1.1);
 }
